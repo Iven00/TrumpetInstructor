@@ -75,7 +75,7 @@ class ExercisePlayer {
     
     this.isPlaying = true;
     this.isPaused = false;
-    this.currentNoteIndex = 0;
+    this.currentNoteIndex = -1;
     this.startTime = performance.now();
     
     this.schedulePlayback();

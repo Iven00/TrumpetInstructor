@@ -100,7 +100,7 @@ class TrumpetApp {
     
     const staffRenderer = new StaffRenderer(containerId + '-staff');
     
-    this.player = new ExercisePlayer({
+    const player = new ExercisePlayer({
       staffRenderer,
       audioEngine: trumpetAudio,
       valveDisplay,
@@ -109,22 +109,26 @@ class TrumpetApp {
       onNoteChange: (index, note) => this.onNoteChange(index, note)
     });
     
+    this.player = player;
+    
     let notes = flattenExerciseNotes(exercise);
     
     if (options.section && exercise.sections) {
       notes = getExerciseNotesForSection(exercise, options.section);
     }
     
-    this.player.loadExercise(exercise, notes);
+    player.loadExercise(exercise, notes);
     
-    this.initControls(containerId, exercise, options);
+    this.initControls(containerId, exercise, options, player);
     
-    return this.player;
+    return player;
   }
 
-  initControls(containerId, exercise, options) {
+  initControls(containerId, exercise, options, player) {
     const container = document.getElementById(containerId + '-controls');
     if (!container) return;
+    
+    const exerciseSection = container.closest('.exercise-box') || container.parentElement;
     
     const playBtn = container.querySelector('.play-btn');
     const stopBtn = container.querySelector('.stop-btn');
@@ -135,16 +139,16 @@ class TrumpetApp {
     const volumeSlider = container.querySelector('.volume-slider');
     const volumeValue = container.querySelector('.volume-value');
     const soundToggle = container.querySelector('.sound-toggle');
-    const trumpetModeRadios = container.querySelectorAll('input[name="trumpet-mode"]');
+    const trumpetModeRadios = exerciseSection.querySelectorAll('input[name="trumpet-mode"]');
     
     if (playBtn) {
       playBtn.addEventListener('click', () => {
-        const state = this.player.getState();
+        const state = player.getState();
         if (state.isPlaying && !state.isPaused) {
-          this.player.pause();
+          player.pause();
           playBtn.textContent = '▶ 繼續';
         } else {
-          this.player.play();
+          player.play();
           playBtn.textContent = '⏸ 暫停';
         }
       });
@@ -152,7 +156,7 @@ class TrumpetApp {
     
     if (stopBtn) {
       stopBtn.addEventListener('click', () => {
-        this.player.stop();
+        player.stop();
         if (playBtn) playBtn.textContent = '▶ 播放';
         this.hideCompletionMessage(containerId);
       });
@@ -160,7 +164,7 @@ class TrumpetApp {
     
     if (restartBtn) {
       restartBtn.addEventListener('click', () => {
-        this.player.restart();
+        player.restart();
         if (playBtn) playBtn.textContent = '⏸ 暫停';
         this.hideCompletionMessage(containerId);
       });
@@ -168,7 +172,7 @@ class TrumpetApp {
     
     if (previewBtn) {
       previewBtn.addEventListener('click', () => {
-        this.player.playFirstNote();
+        player.playFirstNote();
       });
     }
     
@@ -179,7 +183,7 @@ class TrumpetApp {
       bpmSlider.addEventListener('input', (e) => {
         const bpm = parseInt(e.target.value);
         bpmValue.textContent = bpm;
-        this.player.setBpm(bpm);
+        player.setBpm(bpm);
       });
     }
     
@@ -205,16 +209,16 @@ class TrumpetApp {
       radio.addEventListener('change', (e) => {
         const isBb = e.target.value === 'bb';
         trumpetAudio.setBbTrumpet(isBb);
-        this.player.updateInfoBar(this.player.currentNoteIndex);
+        player.updateInfoBar(player.currentNoteIndex);
       });
     });
     
     if (exercise.sections) {
-      this.initSectionToggle(containerId, exercise);
+      this.initSectionToggle(containerId, exercise, player);
     }
   }
 
-  initSectionToggle(containerId, exercise) {
+  initSectionToggle(containerId, exercise, player) {
     const toggleContainer = document.getElementById(containerId + '-sections');
     if (!toggleContainer) return;
     
@@ -229,7 +233,7 @@ class TrumpetApp {
         btn.classList.add('active');
         
         const notes = getExerciseNotesForSection(exercise, section.name);
-        this.player.loadExercise(exercise, notes);
+        player.loadExercise(exercise, notes);
         
         const playBtn = document.querySelector(`#${containerId}-controls .play-btn`);
         if (playBtn) playBtn.textContent = '▶ 播放';
