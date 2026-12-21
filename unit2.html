@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 2 單元｜氣流連貫與音階手指均勻度｜小號訓練</title>
+  <meta name="description" content="第 2 單元：在 C、G、F 三個大調上，讓手指動作輕、快、同步，音與音之間氣流不斷、音量平均。">
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-content">
+      <h1 class="site-title"><a href="index.html">🎺 小號流行樂訓練</a></h1>
+      <div class="header-actions">
+        <button id="themeToggle" class="theme-toggle">🌙 深色模式</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" style="padding: 1.25rem 0 1.5rem;">
+    <div class="container">
+      <p class="hero-kicker">第一階段 · 第 2 單元</p>
+      <h1 style="font-size: 1.75rem; margin-bottom: 0.5rem;">氣流連貫與音階手指均勻度</h1>
+      <p class="hero-subtitle">記譜 C4–C5｜25 分鐘練習＋休息</p>
+    </div>
+  </section>
+
+  <main class="main-content">
+    <div class="container">
+      
+      <section>
+        <h2>單元目標</h2>
+        <ul>
+          <li>在 <b>C、G、F 三個大調</b>上，讓手指動作輕、快、同步。</li>
+          <li>音與音之間<b>氣流不斷</b>、音量平均。</li>
+          <li>建立跨指均勻度，練習三度音型與分解和弦。</li>
+          <li>把均勻手指用進流行旋律片段。</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>過關標準</h2>
+        <ul class="checklist" id="passing-checklist">
+          <li><input type="checkbox"><label>三個大調音階上下行不錯指、不漏音</label></li>
+          <li><input type="checkbox"><label>相鄰音音量與時值均勻</label></li>
+          <li><input type="checkbox"><label>換氣在樂句處而非隨意中斷</label></li>
+          <li><input type="checkbox"><label>能以穩定速度完整吹奏本單元旋律片段</label></li>
+        </ul>
+      </section>
+
+      <!-- 示範練習 -->
+      <section class="exercise-box" id="ex1">
+        <div class="exercise-header">
+          <h3 class="exercise-title">C 大調音階上下行</h3>
+          <div class="exercise-meta">
+            <span class="tag">1 = C　4/4</span>
+            <span class="tag">♩ = 72</span>
+            <span class="tag">四分音符</span>
+            <span class="tag">mf</span>
+          </div>
+        </div>
+        
+        <p>氣流連貫，每個音時值相等，手指動作輕快。</p>
+        
+        <div class="staff-container" id="ex1-staff"></div>
+        
+        <div class="valve-display" id="ex1-valves">
+          <div class="valve">1</div>
+          <div class="valve">2</div>
+          <div class="valve">3</div>
+        </div>
+        
+        <div class="info-bar" id="ex1-info">準備播放</div>
+        
+        <div class="player-controls" id="ex1-controls">
+          <button class="control-btn play-btn">▶ 播放</button>
+          <button class="control-btn secondary stop-btn">⏹ 停止</button>
+          <button class="control-btn secondary preview-btn">🔊 試聽第一音</button>
+          <div class="control-group">
+            <label class="control-label">速度</label>
+            <input type="range" class="bpm-slider" min="40" max="120" value="72">
+            <span class="control-value bpm-value">72</span> BPM
+          </div>
+          <div class="control-group">
+            <label class="control-label">音量</label>
+            <input type="range" class="volume-slider" min="0" max="100" value="80">
+            <span class="control-value volume-value">80%</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" class="sound-toggle" checked>
+            <span class="toggle-track"></span>
+            <span>聲音</span>
+          </label>
+        </div>
+        
+        <div class="notes-grid">
+          <div class="note-box focus">
+            <span class="note-box-title">✔ 練習重點</span>
+            <ul>
+              <li>每個音時值相等，不要有的長有的短。</li>
+              <li>手指動作輕快，與換音同步。</li>
+              <li>上行時氣流加速，下行時維持支撐。</li>
+            </ul>
+          </div>
+          <div class="note-box pitfall">
+            <span class="note-box-title">✘ 常見地雷</span>
+            <ul>
+              <li>手指動作太大，造成換音延遲。</li>
+              <li>高音區變緊張，低音區變鬆散。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <nav style="margin-top: 2rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+        <a href="unit1.html" class="control-btn secondary">← 上一單元</a>
+        <a href="unit3.html" class="control-btn">下一單元 →</a>
+      </nav>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>小號流行樂回鍋訓練｜第一階段｜第 2 單元</p>
+    </div>
+  </footer>
+
+  <script src="js/music-data.js"></script>
+  <script src="js/audio-engine.js"></script>
+  <script src="js/staff-renderer.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/recorder.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      app.initUnitPage(2);
+      app.initExercise('unit2-ex1', 'ex1');
+    });
+  </script>
+</body>
+</html>

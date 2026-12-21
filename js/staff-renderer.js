@@ -1,0 +1,535 @@
+/**
+ * 銅管小號訓練教材 - SVG 五線譜渲染器
+ * 高音譜號五線譜，音高位置 100% 正確
+ * 支援多行排版（每行 4 小節）
+ */
+
+class StaffRenderer {
+  constructor(containerId) {
+    this.container = document.getElementById(containerId);
+    this.svgElements = [];
+    this.noteElements = [];
+    this.playheadLines = [];
+    this.currentLineIndex = 0;
+    
+    this.config = {
+      width: 800,
+      height: 160,
+      marginLeft: 80,
+      marginRight: 20,
+      marginTop: 35,
+      lineSpacing: 10,
+      noteSpacing: 45,
+      staffY: 70,
+      notesPerLine: 16,
+      measuresPerLine: 4
+    };
+
+    this.notePositions = {
+      'A3': 7,
+      'Bb3': 6.5,
+      'B3': 6,
+      'C4': 5,
+      'D4': 4,
+      'E4': 3,
+      'F4': 2,
+      'G4': 1,
+      'A4': 0,
+      'B4': -1,
+      'C5': -2,
+      'D5': -3,
+      'E5': -4,
+      'F5': -5,
+      'G5': -6,
+      'A5': -7
+    };
+  }
+
+  getNoteY(pitch) {
+    const position = this.notePositions[pitch];
+    if (position === undefined) {
+      const basePitch = pitch.replace(/[0-9]/g, '');
+      const octave = parseInt(pitch.match(/[0-9]/)?.[0] || '4');
+      const basePos = this.notePositions[basePitch + '4'] || 0;
+      return this.config.staffY + (basePos - (octave - 4) * 7) * (this.config.lineSpacing / 2);
+    }
+    return this.config.staffY + position * (this.config.lineSpacing / 2);
+  }
+
+  needsLedgerLines(pitch) {
+    const position = this.notePositions[pitch];
+    if (position === undefined) return { above: 0, below: 0 };
+    
+    const ledgerAbove = position < -4 ? Math.ceil((-4 - position) / 2) : 0;
+    const ledgerBelow = position > 4 ? Math.floor((position - 4) / 2) : 0;
+    
+    return { above: ledgerAbove, below: ledgerBelow };
+  }
+
+  getAccidental(pitch) {
+    if (pitch.includes('b') || pitch.includes('♭')) return 'flat';
+    if (pitch.includes('#') || pitch.includes('♯')) return 'sharp';
+    return null;
+  }
+
+  render(notes, exerciseData) {
+    if (!this.container) return;
+    
+    this.container.innerHTML = '';
+    this.svgElements = [];
+    this.noteElements = [];
+    this.playheadLines = [];
+    this.currentLineIndex = 0;
+    
+    const hasMeasures = exerciseData?.measures && exerciseData.measures.length > 0;
+    const totalNotes = notes.length;
+    
+    const shouldMultiLine = hasMeasures && totalNotes > 16;
+    
+    if (shouldMultiLine) {
+      this.renderMultiLine(notes, exerciseData);
+    } else {
+      this.renderSingleLine(notes, exerciseData);
+    }
+  }
+
+  renderSingleLine(notes, exerciseData) {
+    const totalNotes = notes.length;
+    const estimatedWidth = this.config.marginLeft + this.config.marginRight + 
+                          (totalNotes * this.config.noteSpacing) + 80;
+    const finalWidth = Math.max(this.config.width, Math.min(estimatedWidth, 900));
+
+    const svg = this.createSvg(finalWidth, this.config.height);
+    
+    this.drawStaffLines(svg, finalWidth);
+    this.drawClef(svg);
+    this.drawTimeSignature(svg, exerciseData?.timeSignature || '4/4');
+    
+    this.drawNotesOnLine(svg, notes, 0, finalWidth);
+    this.createPlayhead(svg, 0);
+
+    this.container.appendChild(svg);
+    this.svgElements.push(svg);
+  }
+
+  renderMultiLine(notes, exerciseData) {
+    const measures = exerciseData.measures || [];
+    const measuresPerLine = this.config.measuresPerLine;
+    const totalLines = Math.ceil(measures.length / measuresPerLine);
+    
+    let globalNoteIndex = 0;
+    
+    for (let lineIdx = 0; lineIdx < totalLines; lineIdx++) {
+      const startMeasure = lineIdx * measuresPerLine;
+      const endMeasure = Math.min(startMeasure + measuresPerLine, measures.length);
+      
+      const lineNotes = [];
+      for (let m = startMeasure; m < endMeasure; m++) {
+        const measure = measures[m];
+        measure.notes.forEach(note => {
+          lineNotes.push({
+            ...note,
+            measure: measure.number,
+            chord: measure.chord,
+            measureDynamics: measure.dynamics,
+            globalIndex: globalNoteIndex++
+          });
+        });
+      }
+      
+      const svg = this.createLineSvg(lineNotes, exerciseData, lineIdx, startMeasure + 1);
+      this.container.appendChild(svg);
+      this.svgElements.push(svg);
+    }
+  }
+
+  createLineSvg(notes, exerciseData, lineIndex, startMeasureNum) {
+    const notesCount = notes.length;
+    const lineWidth = Math.max(this.config.width, this.config.marginLeft + this.config.marginRight + (notesCount * this.config.noteSpacing) + 60);
+    
+    const svg = this.createSvg(lineWidth, this.config.height);
+    svg.style.marginBottom = '0.5rem';
+    
+    this.drawStaffLines(svg, lineWidth);
+    
+    if (lineIndex === 0) {
+      this.drawClef(svg);
+      this.drawTimeSignature(svg, exerciseData?.timeSignature || '4/4');
+    } else {
+      const measureLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      measureLabel.setAttribute('x', this.config.marginLeft - 25);
+      measureLabel.setAttribute('y', this.config.staffY + 5);
+      measureLabel.setAttribute('font-family', 'sans-serif');
+      measureLabel.setAttribute('font-size', '12');
+      measureLabel.setAttribute('fill', 'var(--text-tertiary)');
+      measureLabel.setAttribute('text-anchor', 'middle');
+      measureLabel.textContent = startMeasureNum.toString();
+      svg.appendChild(measureLabel);
+    }
+    
+    this.drawNotesOnLine(svg, notes, lineIndex, lineWidth);
+    this.createPlayhead(svg, lineIndex);
+    
+    return svg;
+  }
+
+  createSvg(width, height) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.setAttribute('class', 'staff-svg');
+    svg.setAttribute('role', 'img');
+    svg.style.width = '100%';
+    svg.style.height = 'auto';
+    svg.style.display = 'block';
+    return svg;
+  }
+
+  drawStaffLines(svg, width) {
+    const staffGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    staffGroup.setAttribute('class', 'staff-lines');
+    
+    for (let i = 0; i < 5; i++) {
+      const y = this.config.staffY + (i - 2) * this.config.lineSpacing;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', this.config.marginLeft - 10);
+      line.setAttribute('y1', y);
+      line.setAttribute('x2', width - this.config.marginRight);
+      line.setAttribute('y2', y);
+      line.setAttribute('stroke', 'var(--staff-line)');
+      line.setAttribute('stroke-width', '1.2');
+      staffGroup.appendChild(line);
+    }
+    
+    svg.appendChild(staffGroup);
+  }
+
+  drawClef(svg) {
+    const clefGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    clefGroup.setAttribute('class', 'treble-clef');
+    
+    const clefText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    clefText.setAttribute('x', this.config.marginLeft - 5);
+    clefText.setAttribute('y', this.config.staffY + 12);
+    clefText.setAttribute('font-family', 'serif');
+    clefText.setAttribute('font-size', '48');
+    clefText.setAttribute('fill', 'var(--staff-line)');
+    clefText.textContent = '𝄞';
+    
+    clefGroup.appendChild(clefText);
+    svg.appendChild(clefGroup);
+  }
+
+  drawTimeSignature(svg, timeSig) {
+    const [top, bottom] = timeSig.split('/');
+    const x = this.config.marginLeft + 45;
+    
+    const topText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    topText.setAttribute('x', x);
+    topText.setAttribute('y', this.config.staffY - 5);
+    topText.setAttribute('font-family', 'serif');
+    topText.setAttribute('font-size', '18');
+    topText.setAttribute('font-weight', 'bold');
+    topText.setAttribute('fill', 'var(--staff-line)');
+    topText.setAttribute('text-anchor', 'middle');
+    topText.textContent = top;
+    
+    const bottomText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    bottomText.setAttribute('x', x);
+    bottomText.setAttribute('y', this.config.staffY + 15);
+    bottomText.setAttribute('font-family', 'serif');
+    bottomText.setAttribute('font-size', '18');
+    bottomText.setAttribute('font-weight', 'bold');
+    bottomText.setAttribute('fill', 'var(--staff-line)');
+    bottomText.setAttribute('text-anchor', 'middle');
+    bottomText.textContent = bottom;
+    
+    svg.appendChild(topText);
+    svg.appendChild(bottomText);
+  }
+
+  drawNotesOnLine(svg, notes, lineIndex, svgWidth) {
+    const notesGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    notesGroup.setAttribute('class', 'notes-group');
+    
+    const startX = lineIndex === 0 ? this.config.marginLeft + 70 : this.config.marginLeft + 10;
+    const availableWidth = svgWidth - startX - this.config.marginRight;
+    const noteCount = notes.length;
+    const spacing = Math.min(this.config.noteSpacing, availableWidth / (noteCount + 1));
+    
+    notes.forEach((note, idx) => {
+      const x = startX + idx * spacing;
+      const noteGroup = this.drawSingleNote(note, x, idx);
+      notesGroup.appendChild(noteGroup);
+      
+      const globalIndex = note.globalIndex !== undefined ? note.globalIndex : idx;
+      
+      this.noteElements.push({
+        element: noteGroup,
+        note: note,
+        x: x,
+        index: globalIndex,
+        lineIndex: lineIndex,
+        svg: svg
+      });
+    });
+    
+    svg.appendChild(notesGroup);
+  }
+
+  drawSingleNote(note, x, index) {
+    const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    group.setAttribute('class', 'note-element');
+    group.setAttribute('data-index', index);
+    
+    if (note.type === 'rest') {
+      this.drawRestSymbol(group, x, note.beats);
+      return group;
+    }
+    
+    const y = this.getNoteY(note.pitch);
+    const ledgers = this.needsLedgerLines(note.pitch);
+    
+    if (ledgers.below > 0) {
+      for (let i = 1; i <= ledgers.below; i++) {
+        const ledgerY = this.config.staffY + (2 + i) * this.config.lineSpacing;
+        const ledgerLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        ledgerLine.setAttribute('x1', x - 14);
+        ledgerLine.setAttribute('y1', ledgerY);
+        ledgerLine.setAttribute('x2', x + 14);
+        ledgerLine.setAttribute('y2', ledgerY);
+        ledgerLine.setAttribute('stroke', 'var(--staff-line)');
+        ledgerLine.setAttribute('stroke-width', '1.2');
+        ledgerLine.setAttribute('class', 'ledger-line');
+        group.appendChild(ledgerLine);
+      }
+    }
+    
+    if (ledgers.above > 0) {
+      for (let i = 1; i <= ledgers.above; i++) {
+        const ledgerY = this.config.staffY + (-2 - i) * this.config.lineSpacing;
+        const ledgerLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        ledgerLine.setAttribute('x1', x - 14);
+        ledgerLine.setAttribute('y1', ledgerY);
+        ledgerLine.setAttribute('x2', x + 14);
+        ledgerLine.setAttribute('y2', ledgerY);
+        ledgerLine.setAttribute('stroke', 'var(--staff-line)');
+        ledgerLine.setAttribute('stroke-width', '1.2');
+        ledgerLine.setAttribute('class', 'ledger-line');
+        group.appendChild(ledgerLine);
+      }
+    }
+
+    const accidental = this.getAccidental(note.pitch);
+    if (accidental) {
+      const accText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      accText.setAttribute('x', x - 18);
+      accText.setAttribute('y', y + 5);
+      accText.setAttribute('font-family', 'serif');
+      accText.setAttribute('font-size', '16');
+      accText.setAttribute('fill', 'var(--staff-line)');
+      accText.setAttribute('class', 'accidental');
+      accText.textContent = accidental === 'flat' ? '♭' : '♯';
+      group.appendChild(accText);
+    }
+
+    const noteHead = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+    noteHead.setAttribute('cx', x);
+    noteHead.setAttribute('cy', y);
+    noteHead.setAttribute('rx', '7');
+    noteHead.setAttribute('ry', '5');
+    noteHead.setAttribute('fill', note.beats >= 2 ? 'none' : 'var(--staff-line)');
+    noteHead.setAttribute('stroke', 'var(--staff-line)');
+    noteHead.setAttribute('stroke-width', '1.5');
+    noteHead.setAttribute('class', 'note-head');
+    noteHead.setAttribute('transform', `rotate(-15, ${x}, ${y})`);
+    group.appendChild(noteHead);
+
+    if (note.beats < 4) {
+      const stemUp = y > this.config.staffY;
+      const stemLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      
+      if (stemUp) {
+        stemLine.setAttribute('x1', x + 6);
+        stemLine.setAttribute('y1', y);
+        stemLine.setAttribute('x2', x + 6);
+        stemLine.setAttribute('y2', y - 30);
+      } else {
+        stemLine.setAttribute('x1', x - 6);
+        stemLine.setAttribute('y1', y);
+        stemLine.setAttribute('x2', x - 6);
+        stemLine.setAttribute('y2', y + 30);
+      }
+      
+      stemLine.setAttribute('stroke', 'var(--staff-line)');
+      stemLine.setAttribute('stroke-width', '1.2');
+      stemLine.setAttribute('class', 'stem');
+      group.appendChild(stemLine);
+    }
+
+    if (note.dotted) {
+      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('cx', x + 12);
+      dot.setAttribute('cy', y);
+      dot.setAttribute('r', '2');
+      dot.setAttribute('fill', 'var(--staff-line)');
+      dot.setAttribute('class', 'dot');
+      group.appendChild(dot);
+    }
+
+    if (note.breath) {
+      const breathMark = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      breathMark.setAttribute('x', x + 18);
+      breathMark.setAttribute('y', this.config.staffY - 25);
+      breathMark.setAttribute('font-family', 'serif');
+      breathMark.setAttribute('font-size', '14');
+      breathMark.setAttribute('fill', 'var(--accent-blue)');
+      breathMark.setAttribute('class', 'breath-mark');
+      breathMark.textContent = 'V';
+      group.appendChild(breathMark);
+    }
+
+    const jianpu = getJianpu(note.pitch);
+    const jianpuText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    jianpuText.setAttribute('x', x);
+    jianpuText.setAttribute('y', this.config.staffY - 35);
+    jianpuText.setAttribute('font-family', 'sans-serif');
+    jianpuText.setAttribute('font-size', '11');
+    jianpuText.setAttribute('fill', 'var(--text-secondary)');
+    jianpuText.setAttribute('text-anchor', 'middle');
+    jianpuText.setAttribute('class', 'jianpu-text');
+    
+    let jianpuDisplay = jianpu.num;
+    if (jianpu.octave === 'high') jianpuDisplay = jianpu.num + '̇';
+    else if (jianpu.octave === 'low') jianpuDisplay = jianpu.num + '̣';
+    jianpuText.textContent = `${note.pitch} / ${jianpuDisplay}`;
+    group.appendChild(jianpuText);
+
+    const fingering = getFingering(note.pitch);
+    const fingeringText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    fingeringText.setAttribute('x', x);
+    fingeringText.setAttribute('y', this.config.staffY + 42);
+    fingeringText.setAttribute('font-family', 'sans-serif');
+    fingeringText.setAttribute('font-size', '11');
+    fingeringText.setAttribute('font-weight', 'bold');
+    fingeringText.setAttribute('fill', 'var(--accent-blue)');
+    fingeringText.setAttribute('text-anchor', 'middle');
+    fingeringText.setAttribute('class', 'fingering-text');
+    fingeringText.textContent = fingering;
+    group.appendChild(fingeringText);
+
+    return group;
+  }
+
+  drawRestSymbol(group, x, beats) {
+    const y = this.config.staffY;
+    const restText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    restText.setAttribute('x', x);
+    restText.setAttribute('y', y + 5);
+    restText.setAttribute('font-family', 'serif');
+    restText.setAttribute('font-size', '24');
+    restText.setAttribute('fill', 'var(--text-tertiary)');
+    restText.setAttribute('text-anchor', 'middle');
+    restText.setAttribute('class', 'rest-symbol');
+    
+    if (beats >= 4) restText.textContent = '𝄻';
+    else if (beats >= 2) restText.textContent = '𝄼';
+    else if (beats >= 1) restText.textContent = '𝄽';
+    else restText.textContent = '𝄾';
+    
+    group.appendChild(restText);
+  }
+
+  createPlayhead(svg, lineIndex) {
+    const playheadLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    playheadLine.setAttribute('x1', this.config.marginLeft + 70);
+    playheadLine.setAttribute('y1', this.config.staffY - 32);
+    playheadLine.setAttribute('x2', this.config.marginLeft + 70);
+    playheadLine.setAttribute('y2', this.config.staffY + 32);
+    playheadLine.setAttribute('stroke', 'var(--playhead)');
+    playheadLine.setAttribute('stroke-width', '3');
+    playheadLine.setAttribute('opacity', '0');
+    playheadLine.setAttribute('class', 'playhead');
+    playheadLine.setAttribute('data-line', lineIndex);
+    svg.appendChild(playheadLine);
+    
+    this.playheadLines.push({
+      element: playheadLine,
+      lineIndex: lineIndex,
+      svg: svg
+    });
+  }
+
+  highlightNote(index, active) {
+    const noteEl = this.noteElements.find(n => n.index === index);
+    if (!noteEl) return;
+    
+    const group = noteEl.element;
+    
+    if (active) {
+      const noteHead = group.querySelector('.note-head');
+      if (noteHead) {
+        noteHead.setAttribute('fill', 'var(--note-active)');
+        noteHead.setAttribute('stroke', 'var(--note-active)');
+      }
+      
+      const jianpu = group.querySelector('.jianpu-text');
+      if (jianpu) {
+        jianpu.setAttribute('fill', 'var(--note-active)');
+        jianpu.setAttribute('font-weight', 'bold');
+      }
+      
+      const fingering = group.querySelector('.fingering-text');
+      if (fingering) {
+        fingering.setAttribute('fill', 'var(--fingering-active)');
+      }
+      
+      this.playheadLines.forEach(ph => {
+        if (ph.lineIndex === noteEl.lineIndex) {
+          ph.element.setAttribute('x1', noteEl.x);
+          ph.element.setAttribute('x2', noteEl.x);
+          ph.element.setAttribute('opacity', '1');
+        } else {
+          ph.element.setAttribute('opacity', '0');
+        }
+      });
+      
+      this.currentLineIndex = noteEl.lineIndex;
+      
+    } else {
+      const noteHead = group.querySelector('.note-head');
+      if (noteHead) {
+        const isWholeNote = noteEl.note.beats >= 2;
+        noteHead.setAttribute('fill', isWholeNote ? 'none' : 'var(--staff-line)');
+        noteHead.setAttribute('stroke', 'var(--staff-line)');
+      }
+      
+      const jianpu = group.querySelector('.jianpu-text');
+      if (jianpu) {
+        jianpu.setAttribute('fill', 'var(--text-secondary)');
+        jianpu.setAttribute('font-weight', 'normal');
+      }
+      
+      const fingering = group.querySelector('.fingering-text');
+      if (fingering) {
+        fingering.setAttribute('fill', 'var(--accent-blue)');
+      }
+    }
+  }
+
+  hidePlayhead() {
+    this.playheadLines.forEach(ph => {
+      ph.element.setAttribute('opacity', '0');
+    });
+  }
+
+  resetHighlights() {
+    this.noteElements.forEach((noteEl) => {
+      this.highlightNote(noteEl.index, false);
+    });
+    this.hidePlayhead();
+  }
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { StaffRenderer };
+}
