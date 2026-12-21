@@ -25,6 +25,10 @@ class TrumpetAudioEngine {
     this.masterGain = this.audioContext.createGain();
     this.masterGain.gain.value = this.volume;
     this.masterGain.connect(this.audioContext.destination);
+    
+    if (this.audioContext.state === 'suspended') {
+      await this.audioContext.resume();
+    }
   }
 
   async resume() {
