@@ -1,24 +1,28 @@
 /**
  * 銅管小號訓練教材 - SVG 五線譜渲染器
  * 高音譜號五線譜，音高位置 100% 正確
+ * 支援多行排版（每行 4 小節）
  */
 
 class StaffRenderer {
   constructor(containerId) {
     this.container = document.getElementById(containerId);
-    this.svg = null;
+    this.svgElements = [];
     this.noteElements = [];
-    this.playheadLine = null;
+    this.playheadLines = [];
+    this.currentLineIndex = 0;
     
     this.config = {
       width: 800,
-      height: 180,
-      marginLeft: 70,
+      height: 160,
+      marginLeft: 80,
       marginRight: 20,
-      marginTop: 40,
+      marginTop: 35,
       lineSpacing: 10,
-      noteSpacing: 50,
-      staffY: 80
+      noteSpacing: 45,
+      staffY: 70,
+      notesPerLine: 16,
+      measuresPerLine: 4
     };
 
     this.notePositions = {
@@ -72,31 +76,115 @@ class StaffRenderer {
     if (!this.container) return;
     
     this.container.innerHTML = '';
+    this.svgElements = [];
     this.noteElements = [];
+    this.playheadLines = [];
+    this.currentLineIndex = 0;
     
-    const totalNotes = notes.filter(n => n.type !== 'rest' || n.beats).length;
-    const estimatedWidth = this.config.marginLeft + this.config.marginRight + 
-                          (totalNotes * this.config.noteSpacing) + 60;
-    const finalWidth = Math.max(this.config.width, estimatedWidth);
-
-    this.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    this.svg.setAttribute('viewBox', `0 0 ${finalWidth} ${this.config.height}`);
-    this.svg.setAttribute('class', 'staff-svg');
-    this.svg.setAttribute('role', 'img');
-    this.svg.setAttribute('aria-label', `五線譜：${exerciseData?.title || '練習'}`);
-
-    this.drawStaffLines(finalWidth);
-    this.drawClef();
-    this.drawTimeSignature(exerciseData?.timeSignature || '4/4');
-    this.drawKeySignature(exerciseData?.key || 'C');
+    const hasMeasures = exerciseData?.measures && exerciseData.measures.length > 0;
+    const totalNotes = notes.length;
     
-    this.drawNotes(notes, finalWidth);
-    this.createPlayhead();
-
-    this.container.appendChild(this.svg);
+    const shouldMultiLine = hasMeasures && totalNotes > 16;
+    
+    if (shouldMultiLine) {
+      this.renderMultiLine(notes, exerciseData);
+    } else {
+      this.renderSingleLine(notes, exerciseData);
+    }
   }
 
-  drawStaffLines(width) {
+  renderSingleLine(notes, exerciseData) {
+    const totalNotes = notes.length;
+    const estimatedWidth = this.config.marginLeft + this.config.marginRight + 
+                          (totalNotes * this.config.noteSpacing) + 80;
+    const finalWidth = Math.max(this.config.width, Math.min(estimatedWidth, 900));
+
+    const svg = this.createSvg(finalWidth, this.config.height);
+    
+    this.drawStaffLines(svg, finalWidth);
+    this.drawClef(svg);
+    this.drawTimeSignature(svg, exerciseData?.timeSignature || '4/4');
+    
+    this.drawNotesOnLine(svg, notes, 0, finalWidth);
+    this.createPlayhead(svg, 0);
+
+    this.container.appendChild(svg);
+    this.svgElements.push(svg);
+  }
+
+  renderMultiLine(notes, exerciseData) {
+    const measures = exerciseData.measures || [];
+    const measuresPerLine = this.config.measuresPerLine;
+    const totalLines = Math.ceil(measures.length / measuresPerLine);
+    
+    let globalNoteIndex = 0;
+    
+    for (let lineIdx = 0; lineIdx < totalLines; lineIdx++) {
+      const startMeasure = lineIdx * measuresPerLine;
+      const endMeasure = Math.min(startMeasure + measuresPerLine, measures.length);
+      
+      const lineNotes = [];
+      for (let m = startMeasure; m < endMeasure; m++) {
+        const measure = measures[m];
+        measure.notes.forEach(note => {
+          lineNotes.push({
+            ...note,
+            measure: measure.number,
+            chord: measure.chord,
+            measureDynamics: measure.dynamics,
+            globalIndex: globalNoteIndex++
+          });
+        });
+      }
+      
+      const svg = this.createLineSvg(lineNotes, exerciseData, lineIdx, startMeasure + 1);
+      this.container.appendChild(svg);
+      this.svgElements.push(svg);
+    }
+  }
+
+  createLineSvg(notes, exerciseData, lineIndex, startMeasureNum) {
+    const notesCount = notes.length;
+    const lineWidth = Math.max(this.config.width, this.config.marginLeft + this.config.marginRight + (notesCount * this.config.noteSpacing) + 60);
+    
+    const svg = this.createSvg(lineWidth, this.config.height);
+    svg.style.marginBottom = '0.5rem';
+    
+    this.drawStaffLines(svg, lineWidth);
+    
+    if (lineIndex === 0) {
+      this.drawClef(svg);
+      this.drawTimeSignature(svg, exerciseData?.timeSignature || '4/4');
+    } else {
+      const measureLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      measureLabel.setAttribute('x', this.config.marginLeft - 25);
+      measureLabel.setAttribute('y', this.config.staffY + 5);
+      measureLabel.setAttribute('font-family', 'sans-serif');
+      measureLabel.setAttribute('font-size', '12');
+      measureLabel.setAttribute('fill', 'var(--text-tertiary)');
+      measureLabel.setAttribute('text-anchor', 'middle');
+      measureLabel.textContent = startMeasureNum.toString();
+      svg.appendChild(measureLabel);
+    }
+    
+    this.drawNotesOnLine(svg, notes, lineIndex, lineWidth);
+    this.createPlayhead(svg, lineIndex);
+    
+    return svg;
+  }
+
+  createSvg(width, height) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.setAttribute('class', 'staff-svg');
+    svg.setAttribute('role', 'img');
+    svg.style.width = '100%';
+    svg.style.height = 'auto';
+    svg.style.display = 'block';
+    return svg;
+  }
+
+  drawStaffLines(svg, width) {
     const staffGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     staffGroup.setAttribute('class', 'staff-lines');
     
@@ -108,14 +196,14 @@ class StaffRenderer {
       line.setAttribute('x2', width - this.config.marginRight);
       line.setAttribute('y2', y);
       line.setAttribute('stroke', 'var(--staff-line)');
-      line.setAttribute('stroke-width', '1');
+      line.setAttribute('stroke-width', '1.2');
       staffGroup.appendChild(line);
     }
     
-    this.svg.appendChild(staffGroup);
+    svg.appendChild(staffGroup);
   }
 
-  drawClef() {
+  drawClef(svg) {
     const clefGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     clefGroup.setAttribute('class', 'treble-clef');
     
@@ -128,12 +216,12 @@ class StaffRenderer {
     clefText.textContent = '𝄞';
     
     clefGroup.appendChild(clefText);
-    this.svg.appendChild(clefGroup);
+    svg.appendChild(clefGroup);
   }
 
-  drawTimeSignature(timeSig) {
+  drawTimeSignature(svg, timeSig) {
     const [top, bottom] = timeSig.split('/');
-    const x = this.config.marginLeft + 25;
+    const x = this.config.marginLeft + 45;
     
     const topText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
     topText.setAttribute('x', x);
@@ -155,37 +243,37 @@ class StaffRenderer {
     bottomText.setAttribute('text-anchor', 'middle');
     bottomText.textContent = bottom;
     
-    this.svg.appendChild(topText);
-    this.svg.appendChild(bottomText);
+    svg.appendChild(topText);
+    svg.appendChild(bottomText);
   }
 
-  drawKeySignature(key) {
-  }
-
-  drawNotes(notes, svgWidth) {
+  drawNotesOnLine(svg, notes, lineIndex, svgWidth) {
     const notesGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     notesGroup.setAttribute('class', 'notes-group');
     
-    const startX = this.config.marginLeft + 50;
+    const startX = lineIndex === 0 ? this.config.marginLeft + 70 : this.config.marginLeft + 10;
     const availableWidth = svgWidth - startX - this.config.marginRight;
     const noteCount = notes.length;
     const spacing = Math.min(this.config.noteSpacing, availableWidth / (noteCount + 1));
     
-    let noteIndex = 0;
     notes.forEach((note, idx) => {
       const x = startX + idx * spacing;
       const noteGroup = this.drawSingleNote(note, x, idx);
       notesGroup.appendChild(noteGroup);
       
+      const globalIndex = note.globalIndex !== undefined ? note.globalIndex : idx;
+      
       this.noteElements.push({
         element: noteGroup,
         note: note,
         x: x,
-        index: idx
+        index: globalIndex,
+        lineIndex: lineIndex,
+        svg: svg
       });
     });
     
-    this.svg.appendChild(notesGroup);
+    svg.appendChild(notesGroup);
   }
 
   drawSingleNote(note, x, index) {
@@ -205,12 +293,12 @@ class StaffRenderer {
       for (let i = 1; i <= ledgers.below; i++) {
         const ledgerY = this.config.staffY + (2 + i) * this.config.lineSpacing;
         const ledgerLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        ledgerLine.setAttribute('x1', x - 12);
+        ledgerLine.setAttribute('x1', x - 14);
         ledgerLine.setAttribute('y1', ledgerY);
-        ledgerLine.setAttribute('x2', x + 12);
+        ledgerLine.setAttribute('x2', x + 14);
         ledgerLine.setAttribute('y2', ledgerY);
         ledgerLine.setAttribute('stroke', 'var(--staff-line)');
-        ledgerLine.setAttribute('stroke-width', '1');
+        ledgerLine.setAttribute('stroke-width', '1.2');
         ledgerLine.setAttribute('class', 'ledger-line');
         group.appendChild(ledgerLine);
       }
@@ -220,12 +308,12 @@ class StaffRenderer {
       for (let i = 1; i <= ledgers.above; i++) {
         const ledgerY = this.config.staffY + (-2 - i) * this.config.lineSpacing;
         const ledgerLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        ledgerLine.setAttribute('x1', x - 12);
+        ledgerLine.setAttribute('x1', x - 14);
         ledgerLine.setAttribute('y1', ledgerY);
-        ledgerLine.setAttribute('x2', x + 12);
+        ledgerLine.setAttribute('x2', x + 14);
         ledgerLine.setAttribute('y2', ledgerY);
         ledgerLine.setAttribute('stroke', 'var(--staff-line)');
-        ledgerLine.setAttribute('stroke-width', '1');
+        ledgerLine.setAttribute('stroke-width', '1.2');
         ledgerLine.setAttribute('class', 'ledger-line');
         group.appendChild(ledgerLine);
       }
@@ -303,7 +391,7 @@ class StaffRenderer {
     const jianpu = getJianpu(note.pitch);
     const jianpuText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
     jianpuText.setAttribute('x', x);
-    jianpuText.setAttribute('y', this.config.staffY - 38);
+    jianpuText.setAttribute('y', this.config.staffY - 35);
     jianpuText.setAttribute('font-family', 'sans-serif');
     jianpuText.setAttribute('font-size', '11');
     jianpuText.setAttribute('fill', 'var(--text-secondary)');
@@ -319,7 +407,7 @@ class StaffRenderer {
     const fingering = getFingering(note.pitch);
     const fingeringText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
     fingeringText.setAttribute('x', x);
-    fingeringText.setAttribute('y', this.config.staffY + 45);
+    fingeringText.setAttribute('y', this.config.staffY + 42);
     fingeringText.setAttribute('font-family', 'sans-serif');
     fingeringText.setAttribute('font-size', '11');
     fingeringText.setAttribute('font-weight', 'bold');
@@ -351,23 +439,30 @@ class StaffRenderer {
     group.appendChild(restText);
   }
 
-  createPlayhead() {
-    this.playheadLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    this.playheadLine.setAttribute('x1', this.config.marginLeft + 50);
-    this.playheadLine.setAttribute('y1', this.config.staffY - 35);
-    this.playheadLine.setAttribute('x2', this.config.marginLeft + 50);
-    this.playheadLine.setAttribute('y2', this.config.staffY + 35);
-    this.playheadLine.setAttribute('stroke', 'var(--playhead)');
-    this.playheadLine.setAttribute('stroke-width', '3');
-    this.playheadLine.setAttribute('opacity', '0');
-    this.playheadLine.setAttribute('class', 'playhead');
-    this.svg.appendChild(this.playheadLine);
+  createPlayhead(svg, lineIndex) {
+    const playheadLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    playheadLine.setAttribute('x1', this.config.marginLeft + 70);
+    playheadLine.setAttribute('y1', this.config.staffY - 32);
+    playheadLine.setAttribute('x2', this.config.marginLeft + 70);
+    playheadLine.setAttribute('y2', this.config.staffY + 32);
+    playheadLine.setAttribute('stroke', 'var(--playhead)');
+    playheadLine.setAttribute('stroke-width', '3');
+    playheadLine.setAttribute('opacity', '0');
+    playheadLine.setAttribute('class', 'playhead');
+    playheadLine.setAttribute('data-line', lineIndex);
+    svg.appendChild(playheadLine);
+    
+    this.playheadLines.push({
+      element: playheadLine,
+      lineIndex: lineIndex,
+      svg: svg
+    });
   }
 
   highlightNote(index, active) {
-    if (index < 0 || index >= this.noteElements.length) return;
+    const noteEl = this.noteElements.find(n => n.index === index);
+    if (!noteEl) return;
     
-    const noteEl = this.noteElements[index];
     const group = noteEl.element;
     
     if (active) {
@@ -388,9 +483,18 @@ class StaffRenderer {
         fingering.setAttribute('fill', 'var(--fingering-active)');
       }
       
-      this.playheadLine.setAttribute('x1', noteEl.x);
-      this.playheadLine.setAttribute('x2', noteEl.x);
-      this.playheadLine.setAttribute('opacity', '1');
+      this.playheadLines.forEach(ph => {
+        if (ph.lineIndex === noteEl.lineIndex) {
+          ph.element.setAttribute('x1', noteEl.x);
+          ph.element.setAttribute('x2', noteEl.x);
+          ph.element.setAttribute('opacity', '1');
+        } else {
+          ph.element.setAttribute('opacity', '0');
+        }
+      });
+      
+      this.currentLineIndex = noteEl.lineIndex;
+      
     } else {
       const noteHead = group.querySelector('.note-head');
       if (noteHead) {
@@ -413,14 +517,14 @@ class StaffRenderer {
   }
 
   hidePlayhead() {
-    if (this.playheadLine) {
-      this.playheadLine.setAttribute('opacity', '0');
-    }
+    this.playheadLines.forEach(ph => {
+      ph.element.setAttribute('opacity', '0');
+    });
   }
 
   resetHighlights() {
-    this.noteElements.forEach((_, idx) => {
-      this.highlightNote(idx, false);
+    this.noteElements.forEach((noteEl) => {
+      this.highlightNote(noteEl.index, false);
     });
     this.hidePlayhead();
   }

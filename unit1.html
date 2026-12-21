@@ -85,10 +85,35 @@
   </header>
 
   <section class="hero" style="padding: 1.25rem 0 1.5rem;">
-    <div class="container">
-      <p class="hero-kicker">第一階段 · 第 1 單元</p>
-      <h1 style="font-size: 1.75rem; margin-bottom: 0.5rem;">氣息、長音與核心音色重建</h1>
-      <p class="hero-subtitle">記譜 C4–C5（簡譜 1～1̇）｜25 分鐘練習＋休息</p>
+    <div class="container" style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+      <div class="hero-image" style="flex: 0 0 auto; max-width: 140px;" aria-hidden="true">
+        <svg viewBox="0 0 140 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="呼吸與氣流示意圖" style="width: 100%; height: auto;">
+          <defs>
+            <linearGradient id="breathGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#60a5fa;stop-opacity:0.9"/>
+              <stop offset="100%" style="stop-color:#60a5fa;stop-opacity:0.2"/>
+            </linearGradient>
+          </defs>
+          <!-- 肺部輪廓 -->
+          <ellipse cx="50" cy="55" rx="30" ry="35" fill="none" stroke="#e3c27a" stroke-width="2" opacity="0.7"/>
+          <ellipse cx="90" cy="55" rx="30" ry="35" fill="none" stroke="#e3c27a" stroke-width="2" opacity="0.7"/>
+          <!-- 氣管 -->
+          <path d="M70 20 L70 40 Q70 50 60 55 M70 40 Q70 50 80 55" fill="none" stroke="#e3c27a" stroke-width="2"/>
+          <!-- 氣流箭頭 -->
+          <path d="M70 15 L70 5" stroke="url(#breathGradient)" stroke-width="6" stroke-linecap="round">
+            <animate attributeName="stroke-dasharray" values="0,20;15,20" dur="1.5s" repeatCount="indefinite"/>
+          </path>
+          <polygon points="70,2 65,10 75,10" fill="#60a5fa" opacity="0.9"/>
+          <!-- 腹部擴張箭頭 -->
+          <path d="M30 80 L20 85 M110 80 L120 85" stroke="#4ade80" stroke-width="2" stroke-linecap="round" marker-end="url(#arrowhead)"/>
+          <text x="70" y="105" text-anchor="middle" font-size="10" fill="#d6dde4">腹式呼吸</text>
+        </svg>
+      </div>
+      <div style="flex: 1; min-width: 200px;">
+        <p class="hero-kicker">第一階段 · 第 1 單元</p>
+        <h1 style="font-size: 1.75rem; margin-bottom: 0.5rem;">氣息、長音與核心音色重建</h1>
+        <p class="hero-subtitle">記譜 C4–C5（簡譜 1～1̇）｜25 分鐘練習＋休息</p>
+      </div>
     </div>
   </section>
 
@@ -96,8 +121,11 @@
     <div class="container">
       
       <!-- 單元目標 -->
-      <section>
-        <h2>單元目標</h2>
+      <section class="section-card" style="background: var(--bg-secondary); border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; align-items: flex-start; gap: 1rem;">
+          <div style="flex: 0 0 48px; width: 48px; height: 48px; background: linear-gradient(135deg, #3c8d62 0%, #2d6a4a 100%); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">🎯</div>
+          <div style="flex: 1;">
+            <h2 style="margin-top: 0; border: none; padding: 0;">單元目標</h2>
         <ul>
           <li>找回<b>腹式呼吸支持</b>：吸氣時腰腹自然擴張，吐氣時氣流穩定、不抖、不擠。</li>
           <li>重建<b>穩定嘴型與集中、溫暖的核心音色</b>：嘴角穩住、嘴唇中心放鬆，聲音不散、不扁。</li>
@@ -105,11 +133,16 @@
           <li>學會用<b>氣流速度</b>而不是「壓嘴唇」往高音走。</li>
           <li>把音色用進流行抒情旋律：完整吹完 16 小節〈城市夜風〉。</li>
         </ul>
+          </div>
+        </div>
       </section>
 
       <!-- 練習流程表 -->
-      <section>
-        <h2>25 分鐘練習流程表</h2>
+      <section class="section-card" style="background: var(--bg-secondary); border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; align-items: flex-start; gap: 1rem;">
+          <div style="flex: 0 0 48px; width: 48px; height: 48px; background: linear-gradient(135deg, #b8863b 0%, #8a5a1a 100%); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">⏱️</div>
+          <div style="flex: 1;">
+            <h2 style="margin-top: 0; border: none; padding: 0;">25 分鐘練習流程表</h2>
         <p>全程遵守<b>吹休比例 1:1</b>：吹多久，就放下小號休息多久。</p>
         <table class="flow-table">
           <thead>
@@ -123,6 +156,8 @@
             <tr><td>低音收操</td><td>輕吹低音長音 1 → 7̣ → ♭7̣ → 6̣</td><td class="center">2 分鐘</td><td>輕吹，音與音之間休息</td></tr>
           </tbody>
         </table>
+          </div>
+        </div>
       </section>
 
       <!-- 練習一 -->
@@ -437,8 +472,11 @@
       </section>
 
       <!-- 過關標準 -->
-      <section>
-        <h2>本單元過關標準（檢核清單）</h2>
+      <section class="section-card" style="background: var(--bg-secondary); border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; align-items: flex-start; gap: 1rem;">
+          <div style="flex: 0 0 48px; width: 48px; height: 48px; background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">✅</div>
+          <div style="flex: 1;">
+            <h2 style="margin-top: 0; border: none; padding: 0;">本單元過關標準（檢核清單）</h2>
         <ul class="checklist" id="passing-checklist">
           <li><input type="checkbox" id="check1"><label for="check1"><b>音準穩定</b>：練習一 5 個下行長音每個音的音高從頭到尾不漂移。</label></li>
           <li><input type="checkbox" id="check2"><label for="check2"><b>長音氣流不晃</b>：每個長音吹滿 4 拍，音量平穩、聲音不抖、不中斷。</label></li>
@@ -446,6 +484,8 @@
           <li><input type="checkbox" id="check4"><label for="check4"><b>16 小節完整吹完且換氣點正確</b>：〈城市夜風〉以 ♩=66 從頭到尾吹完，換氣都在標記的 V 處。</label></li>
         </ul>
         <p>四項都達成，即宣布第 1 單元過關，解鎖第 2 單元「氣流連貫與音階手指均勻度」。</p>
+          </div>
+        </div>
       </section>
 
       <!-- 錄音錄影驗收區 -->
@@ -514,8 +554,11 @@
       </section>
 
       <!-- 練習指導與修正紀錄 -->
-      <section>
-        <h2>練習指導與修正紀錄</h2>
+      <section class="section-card" style="background: var(--bg-secondary); border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; align-items: flex-start; gap: 1rem;">
+          <div style="flex: 0 0 48px; width: 48px; height: 48px; background: linear-gradient(135deg, #1d6fa5 0%, #155e8a 100%); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">📝</div>
+          <div style="flex: 1;">
+            <h2 style="margin-top: 0; border: none; padding: 0;">練習指導與修正紀錄</h2>
         <p>每次驗收後，導師會追加一列紀錄。請以最新一列的「修正指令」作為下一次練習的重點。</p>
         <div style="overflow-x: auto;">
           <table class="log-table">
@@ -532,6 +575,8 @@
               </tr>
             </tbody>
           </table>
+        </div>
+          </div>
         </div>
       </section>
 
