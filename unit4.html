@@ -533,10 +533,16 @@
       </section>
 
       <!-- 導覽 -->
-      <nav class="unit-nav-footer">
-        <a href="unit3.html" class="control-btn secondary">← 上一單元</a>
-        <a href="index.html" class="control-btn secondary">🏠 回首頁</a>
-        <a href="unit5.html" class="control-btn">下一單元 →</a>
+      <nav class="unit-nav-footer" aria-label="單元導覽">
+        <div class="nav-slot">
+          <a href="unit3.html" class="nav-btn secondary">← <span class="btn-text-full">上一單元</span><span class="btn-text-short">上一</span></a>
+        </div>
+        <div class="nav-slot">
+          <a href="index.html" class="nav-btn home">🏠 <span class="btn-text-full">回首頁</span><span class="btn-text-short">首頁</span></a>
+        </div>
+        <div class="nav-slot">
+          <a href="unit5.html" class="nav-btn"><span class="btn-text-full">下一單元</span><span class="btn-text-short">下一</span> →</a>
+        </div>
       </nav>
 
     </div>
