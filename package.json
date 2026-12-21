@@ -1,0 +1,26 @@
+{
+  "name": "trumpetinstructor",
+  "version": "1.0.0",
+  "description": "專為回鍋學習者設計的小號流行樂訓練教材網站，純前端架構，可直接部署於 GitHub Pages。",
+  "main": "playwright.config.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Iven00/TrumpetInstructor.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Iven00/TrumpetInstructor/issues"
+  },
+  "homepage": "https://github.com/Iven00/TrumpetInstructor#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
