@@ -1291,6 +1291,283 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 
+/* ===== Section Card with Icon - Mobile Fix ===== */
+.section-card {
+  background: var(--bg-secondary);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.section-with-icon {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.section-icon {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+.section-icon.target { background: linear-gradient(135deg, #3c8d62 0%, #2d6a4a 100%); }
+.section-icon.timer { background: linear-gradient(135deg, #b8863b 0%, #8a5a1a 100%); }
+.section-icon.check { background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); }
+.section-icon.note { background: linear-gradient(135deg, #1d6fa5 0%, #155e8a 100%); }
+
+.section-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.section-content > h2:first-child {
+  margin-top: 0;
+  border: none;
+  padding: 0;
+}
+
+/* Mobile: Icon inline with title, content full width */
+@media (max-width: 767px) {
+  .section-with-icon {
+    flex-direction: column;
+    gap: 0;
+  }
+  
+  .section-header-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  
+  .section-with-icon > .section-icon {
+    display: none;
+  }
+  
+  .section-header-row .section-icon {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    font-size: 1.125rem;
+  }
+  
+  .section-header-row h2 {
+    margin: 0;
+    padding: 0;
+    border: none;
+    font-size: 1.125rem;
+  }
+  
+  .section-content {
+    width: 100%;
+  }
+}
+
+/* ===== Responsive Flow Table (Stacked Cards) ===== */
+.flow-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.9375rem;
+}
+
+.flow-table th,
+.flow-table td {
+  border: 1px solid var(--border-primary);
+  padding: 0.625rem;
+  text-align: left;
+}
+
+.flow-table th {
+  background: var(--bg-tertiary);
+  font-weight: 600;
+}
+
+.flow-table td:first-child {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Hide mobile-only elements on desktop */
+.flow-table .duration-badge {
+  display: none;
+}
+
+.flow-table .stage-name {
+  font-weight: 700;
+}
+
+.flow-table td.center {
+  text-align: center;
+}
+
+/* Mobile: Stacked Cards Layout */
+@media (max-width: 639px) {
+  .flow-table,
+  .flow-table tbody,
+  .flow-table tr,
+  .flow-table td {
+    display: block;
+    width: 100%;
+  }
+  
+  .flow-table thead {
+    display: none;
+  }
+  
+  .flow-table tr {
+    background: var(--bg-card);
+    border: 1px solid var(--border-primary);
+    border-radius: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding: 0.875rem;
+    box-shadow: var(--shadow-sm);
+  }
+  
+  .flow-table td {
+    border: none;
+    padding: 0;
+    text-align: left;
+  }
+  
+  .flow-table td:first-child {
+    white-space: normal;
+  }
+  
+  /* Card header: Stage name + Duration badge */
+  .flow-table td[data-label="段落"] {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-secondary);
+  }
+  
+  .flow-table td[data-label="段落"]::before {
+    content: none;
+  }
+  
+  .flow-table td[data-label="段落"] .stage-name {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text-primary);
+  }
+  
+  .flow-table .duration-badge {
+    display: inline-block;
+    background: var(--accent-primary);
+    color: #fff;
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  
+  /* Card body: Content */
+  .flow-table td[data-label="內容"] {
+    line-height: 1.55;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+  }
+  
+  .flow-table td[data-label="內容"]::before {
+    content: none;
+  }
+  
+  /* Hide time column on mobile (shown as badge) */
+  .flow-table td[data-label="時間"] {
+    display: none;
+  }
+  
+  /* Card footer: Rest method */
+  .flow-table td[data-label="吹休方式"] {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px dashed var(--border-secondary);
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+  
+  .flow-table td[data-label="吹休方式"]::before {
+    content: "吹休：";
+    font-weight: 600;
+    color: var(--text-tertiary);
+    flex-shrink: 0;
+  }
+}
+
+/* ===== Responsive Log Table ===== */
+@media (max-width: 639px) {
+  .log-table,
+  .log-table tbody,
+  .log-table tr,
+  .log-table td {
+    display: block;
+    width: 100%;
+  }
+  
+  .log-table thead {
+    display: none;
+  }
+  
+  .log-table tr {
+    background: var(--bg-card);
+    border: 1px solid var(--border-primary);
+    border-radius: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding: 0.875rem;
+    box-shadow: var(--shadow-sm);
+  }
+  
+  .log-table td {
+    border: none;
+    padding: 0.375rem 0;
+    text-align: left;
+  }
+  
+  .log-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-weight: 600;
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+    margin-bottom: 0.125rem;
+  }
+  
+  .log-table td.center {
+    text-align: left;
+  }
+  
+  .log-table td:first-child {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-secondary);
+  }
+  
+  .log-table td:first-child::before {
+    content: none;
+  }
+  
+  .log-table td:last-child {
+    padding-top: 0.5rem;
+    border-top: 1px dashed var(--border-secondary);
+    margin-top: 0.5rem;
+  }
+}
+
 /* ===== Print Styles ===== */
 @media print {
   .site-header,
