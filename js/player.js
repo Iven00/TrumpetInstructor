@@ -191,7 +191,7 @@ class ExercisePlayer {
   updateValves(states) {
     if (!this.valveDisplay) return;
     
-    const valves = this.valveDisplay.querySelectorAll('.valve');
+    const valves = this.valveDisplay.querySelectorAll('.valve, .valve-compact');
     valves.forEach((valve, idx) => {
       if (states[idx]) {
         valve.classList.add('pressed');

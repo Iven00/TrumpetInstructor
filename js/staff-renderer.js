@@ -14,13 +14,13 @@ class StaffRenderer {
     
     this.config = {
       width: 800,
-      height: 160,
+      height: 180,
       marginLeft: 80,
       marginRight: 20,
-      marginTop: 35,
+      marginTop: 55,
       lineSpacing: 10,
       noteSpacing: 45,
-      staffY: 70,
+      staffY: 90,
       notesPerLine: 16,
       measuresPerLine: 4
     };
@@ -389,28 +389,60 @@ class StaffRenderer {
     }
 
     const jianpu = getJianpu(note.pitch);
+    
+    const jianpuGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    jianpuGroup.setAttribute('class', 'jianpu-group');
+    
     const jianpuText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
     jianpuText.setAttribute('x', x);
-    jianpuText.setAttribute('y', this.config.staffY - 35);
-    jianpuText.setAttribute('font-family', 'sans-serif');
-    jianpuText.setAttribute('font-size', '11');
-    jianpuText.setAttribute('fill', 'var(--text-secondary)');
+    jianpuText.setAttribute('y', this.config.staffY - 38);
+    jianpuText.setAttribute('font-family', '"Noto Sans TC", sans-serif');
+    jianpuText.setAttribute('font-size', '15');
+    jianpuText.setAttribute('font-weight', '700');
+    jianpuText.setAttribute('fill', 'var(--text-primary)');
     jianpuText.setAttribute('text-anchor', 'middle');
-    jianpuText.setAttribute('class', 'jianpu-text');
+    jianpuText.setAttribute('class', 'jianpu-number');
+    jianpuText.textContent = jianpu.num;
+    jianpuGroup.appendChild(jianpuText);
     
-    let jianpuDisplay = jianpu.num;
-    if (jianpu.octave === 'high') jianpuDisplay = jianpu.num + '̇';
-    else if (jianpu.octave === 'low') jianpuDisplay = jianpu.num + '̣';
-    jianpuText.textContent = `${note.pitch} / ${jianpuDisplay}`;
-    group.appendChild(jianpuText);
+    if (jianpu.octave === 'high') {
+      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('cx', x);
+      dot.setAttribute('cy', this.config.staffY - 48);
+      dot.setAttribute('r', '2.5');
+      dot.setAttribute('fill', 'var(--text-primary)');
+      dot.setAttribute('class', 'jianpu-dot-high');
+      jianpuGroup.appendChild(dot);
+    } else if (jianpu.octave === 'low') {
+      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('cx', x);
+      dot.setAttribute('cy', this.config.staffY - 28);
+      dot.setAttribute('r', '2.5');
+      dot.setAttribute('fill', 'var(--text-primary)');
+      dot.setAttribute('class', 'jianpu-dot-low');
+      jianpuGroup.appendChild(dot);
+    }
+    
+    const pitchLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    pitchLabel.setAttribute('x', x);
+    pitchLabel.setAttribute('y', this.config.staffY - 52);
+    pitchLabel.setAttribute('font-family', 'sans-serif');
+    pitchLabel.setAttribute('font-size', '9');
+    pitchLabel.setAttribute('fill', 'var(--text-tertiary)');
+    pitchLabel.setAttribute('text-anchor', 'middle');
+    pitchLabel.setAttribute('class', 'pitch-label');
+    pitchLabel.textContent = note.pitch;
+    jianpuGroup.appendChild(pitchLabel);
+    
+    group.appendChild(jianpuGroup);
 
     const fingering = getFingering(note.pitch);
     const fingeringText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
     fingeringText.setAttribute('x', x);
-    fingeringText.setAttribute('y', this.config.staffY + 42);
+    fingeringText.setAttribute('y', this.config.staffY + 45);
     fingeringText.setAttribute('font-family', 'sans-serif');
-    fingeringText.setAttribute('font-size', '11');
-    fingeringText.setAttribute('font-weight', 'bold');
+    fingeringText.setAttribute('font-size', '12');
+    fingeringText.setAttribute('font-weight', '700');
     fingeringText.setAttribute('fill', 'var(--accent-blue)');
     fingeringText.setAttribute('text-anchor', 'middle');
     fingeringText.setAttribute('class', 'fingering-text');
@@ -437,14 +469,26 @@ class StaffRenderer {
     else restText.textContent = '𝄾';
     
     group.appendChild(restText);
+    
+    const jianpuRest = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    jianpuRest.setAttribute('x', x);
+    jianpuRest.setAttribute('y', this.config.staffY - 38);
+    jianpuRest.setAttribute('font-family', '"Noto Sans TC", sans-serif');
+    jianpuRest.setAttribute('font-size', '15');
+    jianpuRest.setAttribute('font-weight', '700');
+    jianpuRest.setAttribute('fill', 'var(--text-secondary)');
+    jianpuRest.setAttribute('text-anchor', 'middle');
+    jianpuRest.setAttribute('class', 'jianpu-number jianpu-rest');
+    jianpuRest.textContent = '0';
+    group.appendChild(jianpuRest);
   }
 
   createPlayhead(svg, lineIndex) {
     const playheadLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
     playheadLine.setAttribute('x1', this.config.marginLeft + 70);
-    playheadLine.setAttribute('y1', this.config.staffY - 32);
+    playheadLine.setAttribute('y1', this.config.staffY - 55);
     playheadLine.setAttribute('x2', this.config.marginLeft + 70);
-    playheadLine.setAttribute('y2', this.config.staffY + 32);
+    playheadLine.setAttribute('y2', this.config.staffY + 50);
     playheadLine.setAttribute('stroke', 'var(--playhead)');
     playheadLine.setAttribute('stroke-width', '3');
     playheadLine.setAttribute('opacity', '0');
@@ -472,10 +516,24 @@ class StaffRenderer {
         noteHead.setAttribute('stroke', 'var(--note-active)');
       }
       
-      const jianpu = group.querySelector('.jianpu-text');
-      if (jianpu) {
-        jianpu.setAttribute('fill', 'var(--note-active)');
-        jianpu.setAttribute('font-weight', 'bold');
+      const jianpuNum = group.querySelector('.jianpu-number');
+      if (jianpuNum) {
+        jianpuNum.setAttribute('fill', 'var(--note-active)');
+      }
+      
+      const jianpuDotHigh = group.querySelector('.jianpu-dot-high');
+      if (jianpuDotHigh) {
+        jianpuDotHigh.setAttribute('fill', 'var(--note-active)');
+      }
+      
+      const jianpuDotLow = group.querySelector('.jianpu-dot-low');
+      if (jianpuDotLow) {
+        jianpuDotLow.setAttribute('fill', 'var(--note-active)');
+      }
+      
+      const pitchLabel = group.querySelector('.pitch-label');
+      if (pitchLabel) {
+        pitchLabel.setAttribute('fill', 'var(--note-active)');
       }
       
       const fingering = group.querySelector('.fingering-text');
@@ -503,10 +561,25 @@ class StaffRenderer {
         noteHead.setAttribute('stroke', 'var(--staff-line)');
       }
       
-      const jianpu = group.querySelector('.jianpu-text');
-      if (jianpu) {
-        jianpu.setAttribute('fill', 'var(--text-secondary)');
-        jianpu.setAttribute('font-weight', 'normal');
+      const jianpuNum = group.querySelector('.jianpu-number');
+      if (jianpuNum) {
+        const isRest = jianpuNum.classList.contains('jianpu-rest');
+        jianpuNum.setAttribute('fill', isRest ? 'var(--text-secondary)' : 'var(--text-primary)');
+      }
+      
+      const jianpuDotHigh = group.querySelector('.jianpu-dot-high');
+      if (jianpuDotHigh) {
+        jianpuDotHigh.setAttribute('fill', 'var(--text-primary)');
+      }
+      
+      const jianpuDotLow = group.querySelector('.jianpu-dot-low');
+      if (jianpuDotLow) {
+        jianpuDotLow.setAttribute('fill', 'var(--text-primary)');
+      }
+      
+      const pitchLabel = group.querySelector('.pitch-label');
+      if (pitchLabel) {
+        pitchLabel.setAttribute('fill', 'var(--text-tertiary)');
       }
       
       const fingering = group.querySelector('.fingering-text');

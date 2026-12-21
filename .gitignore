@@ -1,1 +1,8 @@
 node_modules/
+
+# Test files
+test-mobile-ui.mjs
+screenshots/
+node_modules/
+package.json
+package-lock.json

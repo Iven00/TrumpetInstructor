@@ -146,10 +146,10 @@ class TrumpetApp {
         const state = player.getState();
         if (state.isPlaying && !state.isPaused) {
           player.pause();
-          playBtn.textContent = '▶ 繼續';
+          this.updatePlayButton(playBtn, 'continue');
         } else {
           player.play();
-          playBtn.textContent = '⏸ 暫停';
+          this.updatePlayButton(playBtn, 'pause');
         }
       });
     }
@@ -157,7 +157,7 @@ class TrumpetApp {
     if (stopBtn) {
       stopBtn.addEventListener('click', () => {
         player.stop();
-        if (playBtn) playBtn.textContent = '▶ 播放';
+        if (playBtn) this.updatePlayButton(playBtn, 'play');
         this.hideCompletionMessage(containerId);
       });
     }
@@ -165,7 +165,7 @@ class TrumpetApp {
     if (restartBtn) {
       restartBtn.addEventListener('click', () => {
         player.restart();
-        if (playBtn) playBtn.textContent = '⏸ 暫停';
+        if (playBtn) this.updatePlayButton(playBtn, 'pause');
         this.hideCompletionMessage(containerId);
       });
     }
@@ -236,16 +236,50 @@ class TrumpetApp {
         player.loadExercise(exercise, notes);
         
         const playBtn = document.querySelector(`#${containerId}-controls .play-btn`);
-        if (playBtn) playBtn.textContent = '▶ 播放';
+        if (playBtn) this.updatePlayButton(playBtn, 'play');
         this.hideCompletionMessage(containerId);
       });
       toggleContainer.appendChild(btn);
     });
   }
 
+  updatePlayButton(btn, state) {
+    const iconSpan = btn.querySelector('.btn-icon');
+    const textSpan = btn.querySelector('.btn-text');
+    
+    if (iconSpan && textSpan) {
+      switch (state) {
+        case 'play':
+          iconSpan.textContent = '▶';
+          textSpan.textContent = ' 播放';
+          break;
+        case 'pause':
+          iconSpan.textContent = '⏸';
+          textSpan.textContent = ' 暫停';
+          break;
+        case 'continue':
+          iconSpan.textContent = '▶';
+          textSpan.textContent = ' 繼續';
+          break;
+      }
+    } else {
+      switch (state) {
+        case 'play':
+          btn.textContent = '▶ 播放';
+          break;
+        case 'pause':
+          btn.textContent = '⏸ 暫停';
+          break;
+        case 'continue':
+          btn.textContent = '▶ 繼續';
+          break;
+      }
+    }
+  }
+
   onExerciseComplete(containerId) {
     const playBtn = document.querySelector(`#${containerId}-controls .play-btn`);
-    if (playBtn) playBtn.textContent = '▶ 播放';
+    if (playBtn) this.updatePlayButton(playBtn, 'play');
     
     this.showCompletionMessage(containerId);
   }
