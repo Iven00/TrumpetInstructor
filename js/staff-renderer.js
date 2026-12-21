@@ -2,6 +2,8 @@
  * 銅管小號訓練教材 - SVG 五線譜渲染器
  * 高音譜號五線譜，音高位置 100% 正確
  * 支援多行排版（每行 4 小節）
+ * 支援八分音符符尾、十六分音符雙符尾、附點音符
+ * 簡譜同步顯示拍值記號（底線、附點）
  */
 
 class StaffRenderer {
@@ -43,6 +45,8 @@ class StaffRenderer {
       'G5': -6,
       'A5': -7
     };
+
+    this.B4_POSITION = -1;
   }
 
   getNoteY(pitch) {
@@ -70,6 +74,65 @@ class StaffRenderer {
     if (pitch.includes('b') || pitch.includes('♭')) return 'flat';
     if (pitch.includes('#') || pitch.includes('♯')) return 'sharp';
     return null;
+  }
+
+  drawFlag(group, stemX, stemEndY, stemUp, isDoubleFlag) {
+    const flagGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    flagGroup.setAttribute('class', 'flag-group');
+
+    if (stemUp) {
+      const flag1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      const cp1x = stemX + 8;
+      const cp1y = stemEndY + 6;
+      const cp2x = stemX + 12;
+      const cp2y = stemEndY + 14;
+      const endX = stemX + 6;
+      const endY = stemEndY + 20;
+      flag1.setAttribute('d', `M ${stemX} ${stemEndY} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${endX} ${endY}`);
+      flag1.setAttribute('stroke', 'var(--staff-line)');
+      flag1.setAttribute('stroke-width', '2');
+      flag1.setAttribute('fill', 'none');
+      flag1.setAttribute('class', 'flag');
+      flagGroup.appendChild(flag1);
+
+      if (isDoubleFlag) {
+        const flag2 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const offset = 6;
+        flag2.setAttribute('d', `M ${stemX} ${stemEndY + offset} C ${cp1x} ${cp1y + offset}, ${cp2x} ${cp2y + offset}, ${endX} ${endY + offset}`);
+        flag2.setAttribute('stroke', 'var(--staff-line)');
+        flag2.setAttribute('stroke-width', '2');
+        flag2.setAttribute('fill', 'none');
+        flag2.setAttribute('class', 'flag flag-second');
+        flagGroup.appendChild(flag2);
+      }
+    } else {
+      const flag1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      const cp1x = stemX + 8;
+      const cp1y = stemEndY - 6;
+      const cp2x = stemX + 12;
+      const cp2y = stemEndY - 14;
+      const endX = stemX + 6;
+      const endY = stemEndY - 20;
+      flag1.setAttribute('d', `M ${stemX} ${stemEndY} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${endX} ${endY}`);
+      flag1.setAttribute('stroke', 'var(--staff-line)');
+      flag1.setAttribute('stroke-width', '2');
+      flag1.setAttribute('fill', 'none');
+      flag1.setAttribute('class', 'flag');
+      flagGroup.appendChild(flag1);
+
+      if (isDoubleFlag) {
+        const flag2 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const offset = -6;
+        flag2.setAttribute('d', `M ${stemX} ${stemEndY + offset} C ${cp1x} ${cp1y + offset}, ${cp2x} ${cp2y + offset}, ${endX} ${endY + offset}`);
+        flag2.setAttribute('stroke', 'var(--staff-line)');
+        flag2.setAttribute('stroke-width', '2');
+        flag2.setAttribute('fill', 'none');
+        flag2.setAttribute('class', 'flag flag-second');
+        flagGroup.appendChild(flag2);
+      }
+    }
+
+    group.appendChild(flagGroup);
   }
 
   render(notes, exerciseData) {
@@ -344,32 +407,50 @@ class StaffRenderer {
     noteHead.setAttribute('transform', `rotate(-15, ${x}, ${y})`);
     group.appendChild(noteHead);
 
+    const notePosition = this.notePositions[note.pitch];
+    const stemUp = notePosition === undefined || notePosition >= this.B4_POSITION;
+
     if (note.beats < 4) {
-      const stemUp = y > this.config.staffY;
       const stemLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      const stemLength = 30;
+      let stemEndY;
       
       if (stemUp) {
         stemLine.setAttribute('x1', x + 6);
         stemLine.setAttribute('y1', y);
         stemLine.setAttribute('x2', x + 6);
-        stemLine.setAttribute('y2', y - 30);
+        stemEndY = y - stemLength;
+        stemLine.setAttribute('y2', stemEndY);
       } else {
         stemLine.setAttribute('x1', x - 6);
         stemLine.setAttribute('y1', y);
         stemLine.setAttribute('x2', x - 6);
-        stemLine.setAttribute('y2', y + 30);
+        stemEndY = y + stemLength;
+        stemLine.setAttribute('y2', stemEndY);
       }
       
       stemLine.setAttribute('stroke', 'var(--staff-line)');
       stemLine.setAttribute('stroke-width', '1.2');
       stemLine.setAttribute('class', 'stem');
       group.appendChild(stemLine);
+
+      const needsFlag = note.beats <= 0.5;
+      const needsDoubleFlag = note.beats <= 0.25;
+      
+      if (needsFlag) {
+        const stemX = stemUp ? x + 6 : x - 6;
+        this.drawFlag(group, stemX, stemEndY, stemUp, needsDoubleFlag);
+      }
     }
 
-    if (note.dotted) {
+    const isDotted = note.dotted || note.beats === 1.5 || note.beats === 0.75 || note.beats === 3;
+    if (isDotted) {
+      const dotY = Math.round(y / (this.config.lineSpacing / 2)) % 2 === 0 
+        ? y - this.config.lineSpacing / 4 
+        : y;
       const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       dot.setAttribute('cx', x + 12);
-      dot.setAttribute('cy', y);
+      dot.setAttribute('cy', dotY);
       dot.setAttribute('r', '2');
       dot.setAttribute('fill', 'var(--staff-line)');
       dot.setAttribute('class', 'dot');
@@ -393,9 +474,12 @@ class StaffRenderer {
     const jianpuGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     jianpuGroup.setAttribute('class', 'jianpu-group');
     
+    const jianpuY = this.config.staffY - 38;
+    const jianpuIsDotted = note.dotted || note.beats === 1.5 || note.beats === 0.75 || note.beats === 3;
+    
     const jianpuText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
     jianpuText.setAttribute('x', x);
-    jianpuText.setAttribute('y', this.config.staffY - 38);
+    jianpuText.setAttribute('y', jianpuY);
     jianpuText.setAttribute('font-family', '"Noto Sans TC", sans-serif');
     jianpuText.setAttribute('font-size', '15');
     jianpuText.setAttribute('font-weight', '700');
@@ -405,10 +489,28 @@ class StaffRenderer {
     jianpuText.textContent = jianpu.num;
     jianpuGroup.appendChild(jianpuText);
     
+    if (jianpuIsDotted) {
+      const jianpuDot = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      jianpuDot.setAttribute('x', x + 10);
+      jianpuDot.setAttribute('y', jianpuY);
+      jianpuDot.setAttribute('font-family', '"Noto Sans TC", sans-serif');
+      jianpuDot.setAttribute('font-size', '15');
+      jianpuDot.setAttribute('font-weight', '700');
+      jianpuDot.setAttribute('fill', 'var(--text-primary)');
+      jianpuDot.setAttribute('text-anchor', 'start');
+      jianpuDot.setAttribute('class', 'jianpu-duration-dot');
+      jianpuDot.textContent = '.';
+      jianpuGroup.appendChild(jianpuDot);
+    }
+    
+    const octaveDotY = jianpu.octave === 'high' 
+      ? this.config.staffY - 48 
+      : this.config.staffY - 28;
+    
     if (jianpu.octave === 'high') {
       const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       dot.setAttribute('cx', x);
-      dot.setAttribute('cy', this.config.staffY - 48);
+      dot.setAttribute('cy', octaveDotY);
       dot.setAttribute('r', '2.5');
       dot.setAttribute('fill', 'var(--text-primary)');
       dot.setAttribute('class', 'jianpu-dot-high');
@@ -416,11 +518,47 @@ class StaffRenderer {
     } else if (jianpu.octave === 'low') {
       const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       dot.setAttribute('cx', x);
-      dot.setAttribute('cy', this.config.staffY - 28);
+      dot.setAttribute('cy', octaveDotY);
       dot.setAttribute('r', '2.5');
       dot.setAttribute('fill', 'var(--text-primary)');
       dot.setAttribute('class', 'jianpu-dot-low');
       jianpuGroup.appendChild(dot);
+    }
+    
+    const underlineY = jianpu.octave === 'low' 
+      ? this.config.staffY - 23 
+      : this.config.staffY - 34;
+    
+    if (note.beats === 0.5 || note.beats === 0.75) {
+      const underline = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      underline.setAttribute('x1', x - 7);
+      underline.setAttribute('y1', underlineY);
+      underline.setAttribute('x2', x + 7);
+      underline.setAttribute('y2', underlineY);
+      underline.setAttribute('stroke', 'var(--text-primary)');
+      underline.setAttribute('stroke-width', '1.5');
+      underline.setAttribute('class', 'jianpu-underline');
+      jianpuGroup.appendChild(underline);
+    } else if (note.beats === 0.25) {
+      const underline1 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      underline1.setAttribute('x1', x - 7);
+      underline1.setAttribute('y1', underlineY);
+      underline1.setAttribute('x2', x + 7);
+      underline1.setAttribute('y2', underlineY);
+      underline1.setAttribute('stroke', 'var(--text-primary)');
+      underline1.setAttribute('stroke-width', '1.5');
+      underline1.setAttribute('class', 'jianpu-underline');
+      jianpuGroup.appendChild(underline1);
+      
+      const underline2 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      underline2.setAttribute('x1', x - 7);
+      underline2.setAttribute('y1', underlineY + 3);
+      underline2.setAttribute('x2', x + 7);
+      underline2.setAttribute('y2', underlineY + 3);
+      underline2.setAttribute('stroke', 'var(--text-primary)');
+      underline2.setAttribute('stroke-width', '1.5');
+      underline2.setAttribute('class', 'jianpu-underline jianpu-underline-second');
+      jianpuGroup.appendChild(underline2);
     }
     
     const pitchLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -516,10 +654,35 @@ class StaffRenderer {
         noteHead.setAttribute('stroke', 'var(--note-active)');
       }
       
+      const stem = group.querySelector('.stem');
+      if (stem) {
+        stem.setAttribute('stroke', 'var(--note-active)');
+      }
+      
+      const flags = group.querySelectorAll('.flag');
+      flags.forEach(flag => {
+        flag.setAttribute('stroke', 'var(--note-active)');
+      });
+      
+      const dot = group.querySelector('.dot');
+      if (dot) {
+        dot.setAttribute('fill', 'var(--note-active)');
+      }
+      
       const jianpuNum = group.querySelector('.jianpu-number');
       if (jianpuNum) {
         jianpuNum.setAttribute('fill', 'var(--note-active)');
       }
+      
+      const jianpuDurationDot = group.querySelector('.jianpu-duration-dot');
+      if (jianpuDurationDot) {
+        jianpuDurationDot.setAttribute('fill', 'var(--note-active)');
+      }
+      
+      const jianpuUnderlines = group.querySelectorAll('.jianpu-underline');
+      jianpuUnderlines.forEach(line => {
+        line.setAttribute('stroke', 'var(--note-active)');
+      });
       
       const jianpuDotHigh = group.querySelector('.jianpu-dot-high');
       if (jianpuDotHigh) {
@@ -561,11 +724,36 @@ class StaffRenderer {
         noteHead.setAttribute('stroke', 'var(--staff-line)');
       }
       
+      const stem = group.querySelector('.stem');
+      if (stem) {
+        stem.setAttribute('stroke', 'var(--staff-line)');
+      }
+      
+      const flags = group.querySelectorAll('.flag');
+      flags.forEach(flag => {
+        flag.setAttribute('stroke', 'var(--staff-line)');
+      });
+      
+      const dot = group.querySelector('.dot');
+      if (dot) {
+        dot.setAttribute('fill', 'var(--staff-line)');
+      }
+      
       const jianpuNum = group.querySelector('.jianpu-number');
       if (jianpuNum) {
         const isRest = jianpuNum.classList.contains('jianpu-rest');
         jianpuNum.setAttribute('fill', isRest ? 'var(--text-secondary)' : 'var(--text-primary)');
       }
+      
+      const jianpuDurationDot = group.querySelector('.jianpu-duration-dot');
+      if (jianpuDurationDot) {
+        jianpuDurationDot.setAttribute('fill', 'var(--text-primary)');
+      }
+      
+      const jianpuUnderlines = group.querySelectorAll('.jianpu-underline');
+      jianpuUnderlines.forEach(line => {
+        line.setAttribute('stroke', 'var(--text-primary)');
+      });
       
       const jianpuDotHigh = group.querySelector('.jianpu-dot-high');
       if (jianpuDotHigh) {
