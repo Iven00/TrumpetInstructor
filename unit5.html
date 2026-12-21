@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 5 單元｜流行節奏感、切分音與強弱動態｜小號訓練</title>
+  <meta name="description" content="第 5 單元：掌握流行樂的律動——切分音、附點節奏、八分音符的輕重，以及強弱控制。">
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-content">
+      <h1 class="site-title"><a href="index.html">🎺 小號流行樂訓練</a></h1>
+      <div class="header-actions">
+        <button id="themeToggle" class="theme-toggle">🌙 深色模式</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" style="padding: 1.25rem 0 1.5rem;">
+    <div class="container">
+      <p class="hero-kicker">第一階段 · 第 5 單元</p>
+      <h1 style="font-size: 1.75rem; margin-bottom: 0.5rem;">流行節奏感、切分音與強弱動態</h1>
+      <p class="hero-subtitle">記譜 C4–G5｜25 分鐘練習＋休息</p>
+    </div>
+  </section>
+
+  <main class="main-content">
+    <div class="container">
+      
+      <section>
+        <h2>單元目標</h2>
+        <ul>
+          <li>掌握流行樂的<b>律動</b>——切分音、附點節奏、八分音符的輕重。</li>
+          <li>掌握 <b>p / mp / mf / f</b> 與漸強漸弱的控制。</li>
+          <li>讓旋律有起伏。</li>
+          <li>音域涵蓋 C4–<b>G5</b>（簡譜高音 5）。</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>過關標準</h2>
+        <ul class="checklist" id="passing-checklist">
+          <li><input type="checkbox"><label>切分與附點節奏準確、與節拍器對齊</label></li>
+          <li><input type="checkbox"><label>強弱變化明顯但音準與音色穩定</label></li>
+          <li><input type="checkbox"><label>G5 能在旋律中出現且不緊繃</label></li>
+          <li><input type="checkbox"><label>整段律動自然有流行感</label></li>
+        </ul>
+      </section>
+
+      <!-- 示範練習 -->
+      <section class="exercise-box" id="ex1">
+        <div class="exercise-header">
+          <h3 class="exercise-title">切分音與附點節奏</h3>
+          <div class="exercise-meta">
+            <span class="tag">1 = C　4/4</span>
+            <span class="tag">♩ = 80</span>
+            <span class="tag">流行律動</span>
+            <span class="tag">mf</span>
+          </div>
+        </div>
+        
+        <p>跟節拍器，不搶拍。附點節奏：長音佔 1.5 拍，短音佔 0.5 拍。</p>
+        
+        <div class="staff-container" id="ex1-staff"></div>
+        
+        <div class="valve-display" id="ex1-valves">
+          <div class="valve">1</div>
+          <div class="valve">2</div>
+          <div class="valve">3</div>
+        </div>
+        
+        <div class="info-bar" id="ex1-info">準備播放</div>
+        
+        <div class="player-controls" id="ex1-controls">
+          <button class="control-btn play-btn">▶ 播放</button>
+          <button class="control-btn secondary stop-btn">⏹ 停止</button>
+          <button class="control-btn secondary preview-btn">🔊 試聽第一音</button>
+          <div class="control-group">
+            <label class="control-label">速度</label>
+            <input type="range" class="bpm-slider" min="40" max="120" value="80">
+            <span class="control-value bpm-value">80</span> BPM
+          </div>
+          <div class="control-group">
+            <label class="control-label">音量</label>
+            <input type="range" class="volume-slider" min="0" max="100" value="80">
+            <span class="control-value volume-value">80%</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" class="sound-toggle" checked>
+            <span class="toggle-track"></span>
+            <span>聲音</span>
+          </label>
+        </div>
+        
+        <div class="notes-grid">
+          <div class="note-box focus">
+            <span class="note-box-title">✔ 練習重點</span>
+            <ul>
+              <li>附點節奏：長音佔 1.5 拍，短音佔 0.5 拍。</li>
+              <li>切分音重音落在後半拍。</li>
+              <li>全程跟著節拍器。</li>
+            </ul>
+          </div>
+          <div class="note-box pitfall">
+            <span class="note-box-title">✘ 常見地雷</span>
+            <ul>
+              <li>附點音符長度不夠或太長。</li>
+              <li>切分位置錯誤，節奏變亂。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <nav style="margin-top: 2rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+        <a href="unit4.html" class="control-btn secondary">← 上一單元</a>
+        <a href="unit6.html" class="control-btn">下一單元 →</a>
+      </nav>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>小號流行樂回鍋訓練｜第一階段｜第 5 單元</p>
+    </div>
+  </footer>
+
+  <script src="js/music-data.js"></script>
+  <script src="js/audio-engine.js"></script>
+  <script src="js/staff-renderer.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/recorder.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      app.initUnitPage(5);
+      app.initExercise('unit5-ex1', 'ex1');
+    });
+  </script>
+</body>
+</html>
