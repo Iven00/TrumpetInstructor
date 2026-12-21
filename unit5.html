@@ -5,63 +5,184 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>第 5 單元｜流行節奏感、切分音與強弱動態｜小號訓練</title>
   <meta name="description" content="第 5 單元：掌握流行樂的律動——切分音、附點節奏、八分音符的輕重，以及強弱控制。">
-  <link rel="stylesheet" href="css/style.css?v=20261221-5">
+  <link rel="stylesheet" href="css/style.css?v=20261221-6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    .recorder-section { background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: 0.75rem; padding: 1.5rem; margin: 2rem 0; }
+    .recorder-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+    .recorder-icon { width: 48px; height: 48px; background: var(--accent-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+    .recorder-title { font-size: 1.25rem; font-weight: 700; margin: 0; }
+    .record-mode-toggle { display: flex; gap: 1rem; margin: 1rem 0; }
+    .record-mode-toggle label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; padding: 0.75rem 1rem; background: var(--bg-card); border: 1px solid var(--border-primary); border-radius: 0.5rem; transition: all 0.2s; min-height: 44px; }
+    .record-mode-toggle input:checked + span { color: var(--accent-primary); font-weight: 600; }
+    .record-mode-toggle label:has(input:checked) { border-color: var(--accent-primary); background: var(--bg-exercise); }
+    .record-controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 1rem 0; }
+    .record-btn { min-width: 44px; min-height: 44px; padding: 0.75rem 1.25rem; border-radius: 0.5rem; font-size: 1rem; font-weight: 600; cursor: pointer; border: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; transition: all 0.2s; }
+    .record-btn.start { background: #dc2626; color: #fff; }
+    .record-btn.stop { background: #374151; color: #fff; }
+    .record-btn.secondary { background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-primary); }
+    .record-btn.download { background: var(--accent-green); color: #fff; }
+    .record-btn.submit { background: var(--accent-blue); color: #fff; }
+    .record-timer { font-size: 1.5rem; font-weight: 700; font-family: monospace; min-width: 4em; text-align: center; }
+    .record-preview { margin: 1rem 0; }
+    .record-preview video { width: 100%; max-width: 320px; border-radius: 0.5rem; background: #000; }
+    .record-playback { margin: 1rem 0; }
+    .record-playback audio, .record-playback video { width: 100%; max-width: 480px; }
+    .size-info { font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem; }
+    .recorder-status { padding: 0.75rem 1rem; border-radius: 0.5rem; margin: 0.75rem 0; font-size: 0.9375rem; }
+    .recorder-status.info { background: #dbeafe; color: #1e40af; }
+    .recorder-status.success { background: #d1fae5; color: #047857; }
+    [data-theme="dark"] .recorder-status.info { background: #1e3a5f; color: #93c5fd; }
+    [data-theme="dark"] .recorder-status.success { background: #064e3b; color: #6ee7b7; }
+    .feel-note-section { margin: 1.5rem 0; }
+    .feel-note-section label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
+    .feel-note-section textarea { width: 100%; max-width: 500px; padding: 0.75rem; border: 1px solid var(--border-primary); border-radius: 0.5rem; font-size: 1rem; font-family: inherit; background: var(--bg-card); color: var(--text-primary); resize: vertical; min-height: 80px; }
+    .gas-settings { margin-top: 1rem; padding: 1rem; background: var(--bg-tertiary); border-radius: 0.5rem; }
+    .gas-settings-toggle { background: none; border: none; color: var(--accent-blue); cursor: pointer; font-size: 0.9375rem; padding: 0; }
+    .gas-settings-content { margin-top: 0.75rem; }
+    .gas-settings-content label { display: block; font-size: 0.875rem; margin-bottom: 0.375rem; }
+    .gas-settings-content input { width: 100%; max-width: 400px; padding: 0.625rem; border: 1px solid var(--border-primary); border-radius: 0.375rem; font-size: 0.9375rem; background: var(--bg-card); color: var(--text-primary); }
+    .submit-status { padding: 0.75rem 1rem; border-radius: 0.5rem; margin: 0.75rem 0; font-size: 0.9375rem; }
+    .unit-nav-footer { margin-top: 2rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .unit-nav-footer .control-btn { flex: 1; min-width: 100px; text-align: center; }
+    @media (max-width: 639px) {
+      .unit-nav-footer { flex-direction: column; }
+      .unit-nav-footer .control-btn { width: 100%; }
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-content">
       <h1 class="site-title"><a href="index.html">🎺 小號流行樂訓練</a></h1>
       <div class="header-actions">
-        <button id="themeToggle" class="theme-toggle">🌙 深色模式</button>
+        <button id="themeToggle" class="theme-toggle" aria-label="切換深淺色模式">🌙 深色模式</button>
       </div>
     </div>
   </header>
 
   <section class="hero" style="padding: 1.25rem 0 1.5rem;">
-    <div class="container">
-      <p class="hero-kicker">第一階段 · 第 5 單元</p>
-      <h1 style="font-size: 1.75rem; margin-bottom: 0.5rem;">流行節奏感、切分音與強弱動態</h1>
-      <p class="hero-subtitle">記譜 C4–G5｜25 分鐘練習＋休息</p>
+    <div class="container" style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+      <div class="hero-image" style="flex: 0 0 auto; max-width: 140px;" aria-hidden="true">
+        <svg viewBox="0 0 140 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="節奏與動態示意圖" style="width: 100%; height: auto;">
+          <defs>
+            <linearGradient id="rhythmGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#f97316;stop-opacity:0.9"/>
+              <stop offset="100%" style="stop-color:#fb923c;stop-opacity:0.7"/>
+            </linearGradient>
+          </defs>
+          <!-- 節奏波形 -->
+          <path d="M10 60 L30 40 L40 60 L50 30 L60 60 L70 50 L80 60 L100 20 L120 60 L130 50" fill="none" stroke="url(#rhythmGradient)" stroke-width="3"/>
+          <!-- 動態符號 -->
+          <text x="20" y="90" font-size="14" fill="#fb923c" font-weight="bold" font-style="italic">mp</text>
+          <text x="55" y="90" font-size="14" fill="#f97316" font-weight="bold" font-style="italic">mf</text>
+          <text x="90" y="90" font-size="16" fill="#ea580c" font-weight="bold" font-style="italic">f</text>
+          <!-- 切分節奏符號 -->
+          <g transform="translate(20, 15)">
+            <rect x="0" y="0" width="8" height="12" fill="#e3c27a"/>
+            <rect x="12" y="0" width="4" height="12" fill="#e3c27a"/>
+            <rect x="20" y="0" width="8" height="12" fill="#e3c27a"/>
+          </g>
+          <text x="70" y="110" text-anchor="middle" font-size="10" fill="#d6dde4">節奏感 · 動態</text>
+        </svg>
+      </div>
+      <div style="flex: 1; min-width: 200px;">
+        <p class="hero-kicker">第一階段 · 第 5 單元</p>
+        <h1 style="font-size: 1.75rem; margin-bottom: 0.5rem;">流行節奏感、切分音與強弱動態</h1>
+        <p class="hero-subtitle">記譜 C4–G5｜25 分鐘練習＋休息（吹休 1:1）</p>
+      </div>
     </div>
   </section>
 
   <main class="main-content">
     <div class="container">
       
-      <section>
-        <h2>單元目標</h2>
-        <ul>
-          <li>掌握流行樂的<b>律動</b>——切分音、附點節奏、八分音符的輕重。</li>
-          <li>掌握 <b>p / mp / mf / f</b> 與漸強漸弱的控制。</li>
-          <li>讓旋律有起伏。</li>
-          <li>音域涵蓋 C4–<b>G5</b>（簡譜高音 5）。</li>
-        </ul>
+      <!-- 單元目標 -->
+      <section class="section-card">
+        <div class="section-with-icon">
+          <div class="section-icon target" aria-hidden="true">🎯</div>
+          <div class="section-content">
+            <div class="section-header-row">
+              <div class="section-icon target" aria-hidden="true">🎯</div>
+              <h2>單元目標</h2>
+            </div>
+            <ul>
+              <li>掌握流行樂的<b>律動</b>——切分音、附點節奏、八分音符的輕重。</li>
+              <li>系統練習 <b>附點四分＋八分</b>（1.5 + 0.5）與切分節奏型。</li>
+              <li>掌握 <b>p / mp / mf / f</b> 與<b>漸強漸弱</b>的控制，讓旋律有起伏。</li>
+              <li>音域涵蓋 <b>C4–G5</b>（簡譜高音 5），高音要放鬆不緊繃。</li>
+              <li>完整吹完〈霓虹節拍〉16 小節現代流行旋律。</li>
+            </ul>
+          </div>
+        </div>
       </section>
 
-      <section>
-        <h2>過關標準</h2>
-        <ul class="checklist" id="passing-checklist">
-          <li><input type="checkbox"><label>切分與附點節奏準確、與節拍器對齊</label></li>
-          <li><input type="checkbox"><label>強弱變化明顯但音準與音色穩定</label></li>
-          <li><input type="checkbox"><label>G5 能在旋律中出現且不緊繃</label></li>
-          <li><input type="checkbox"><label>整段律動自然有流行感</label></li>
-        </ul>
+      <!-- 練習流程表 -->
+      <section class="section-card">
+        <div class="section-with-icon">
+          <div class="section-icon timer" aria-hidden="true">⏱️</div>
+          <div class="section-content">
+            <div class="section-header-row">
+              <div class="section-icon timer" aria-hidden="true">⏱️</div>
+              <h2>25 分鐘練習流程表</h2>
+            </div>
+            <p>全程遵守<b>吹休比例 1:1</b>：吹多久，就放下小號休息多久。</p>
+            <table class="flow-table">
+              <thead>
+                <tr><th>段落</th><th>內容</th><th class="center">時間</th><th>吹休方式</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="段落"><span class="stage-name">暖身</span><span class="duration-badge">3 分鐘</span></td>
+                  <td data-label="內容">號嘴滑音；下行長音 G5→C5→G4→C4</td>
+                  <td data-label="時間" class="center">3 分鐘</td>
+                  <td data-label="吹休方式">吹 30 秒、休 30 秒</td>
+                </tr>
+                <tr>
+                  <td data-label="段落"><span class="stage-name">練習一</span><span class="duration-badge">6 分鐘</span></td>
+                  <td data-label="內容">流行附點與切分節奏型（8 小節），♩=80</td>
+                  <td data-label="時間" class="center">6 分鐘</td>
+                  <td data-label="吹休方式">每 2 小節休息一次</td>
+                </tr>
+                <tr>
+                  <td data-label="段落"><span class="stage-name">練習二</span><span class="duration-badge">6 分鐘</span></td>
+                  <td data-label="內容">漸強漸弱動態長音（8 小節），♩=64</td>
+                  <td data-label="時間" class="center">6 分鐘</td>
+                  <td data-label="吹休方式">每音吹後放鬆休息</td>
+                </tr>
+                <tr>
+                  <td data-label="段落"><span class="stage-name">練習三</span><span class="duration-badge">8 分鐘</span></td>
+                  <td data-label="內容">〈霓虹節拍〉：先分段，再完整串連，♩=84</td>
+                  <td data-label="時間" class="center">8 分鐘</td>
+                  <td data-label="吹休方式">吹一段、休息一段</td>
+                </tr>
+                <tr>
+                  <td data-label="段落"><span class="stage-name">低音收操</span><span class="duration-badge">2 分鐘</span></td>
+                  <td data-label="內容">輕吹低音長音 G5→C5→G4→C4</td>
+                  <td data-label="時間" class="center">2 分鐘</td>
+                  <td data-label="吹休方式">輕吹，音與音之間休息</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
-      <!-- 示範練習 -->
+      <!-- 練習一 -->
       <section class="exercise-box" id="ex1">
         <div class="exercise-header">
-          <h3 class="exercise-title">切分音與附點節奏</h3>
+          <h3 class="exercise-title">練習一｜流行附點與切分節奏型</h3>
           <div class="exercise-meta">
             <span class="tag">1 = C　4/4</span>
             <span class="tag">♩ = 80</span>
-            <span class="tag">流行律動</span>
+            <span class="tag">8 小節</span>
             <span class="tag">mf</span>
           </div>
         </div>
         
-        <p>跟節拍器，不搶拍。附點節奏：長音佔 1.5 拍，短音佔 0.5 拍。</p>
+        <p>系統練習 <b>附點四分＋八分</b>（1.5 + 0.5）、<b>八分＋四分＋八分</b> 切分節奏（每一小節總拍數精確 = 4.0）。</p>
         
         <div class="staff-container" id="ex1-staff"></div>
         
@@ -73,11 +194,16 @@
               <div class="valve-compact" data-valve="3">3</div>
             </div>
             <div class="info-bar-compact" id="ex1-info" aria-live="polite">準備播放</div>
+            <div class="trumpet-type-compact">
+              <label><input type="radio" name="trumpet-mode-ex1" value="c" checked>C 調</label>
+              <label><input type="radio" name="trumpet-mode-ex1" value="bb">B♭ 調</label>
+            </div>
           </div>
           <div class="dock-row-2">
             <div class="dock-buttons">
               <button class="dock-btn play-btn"><span class="btn-icon">▶</span><span class="btn-text"> 播放</span></button>
               <button class="dock-btn secondary stop-btn"><span class="btn-icon">⏹</span><span class="btn-text"> 停止</span></button>
+              <button class="dock-btn secondary restart-btn"><span class="btn-icon">↻</span><span class="btn-text"> 重來</span></button>
               <button class="dock-btn secondary preview-btn"><span class="btn-icon">🔊</span><span class="btn-text"> 試聽</span></button>
             </div>
             <div class="dock-sliders">
@@ -106,19 +232,305 @@
             <ul>
               <li>附點節奏：長音佔 1.5 拍，短音佔 0.5 拍。</li>
               <li>切分音重音落在後半拍。</li>
-              <li>全程跟著節拍器。</li>
+              <li>全程跟著節拍器，不要搶拍。</li>
+              <li>八分音符要均勻、清晰。</li>
             </ul>
           </div>
           <div class="note-box pitfall">
             <span class="note-box-title">✘ 常見地雷</span>
             <ul>
               <li>附點音符長度不夠或太長。</li>
-              <li>切分位置錯誤，節奏變亂。</li>
+              <li>切分位置錯誤。</li>
+              <li>八分音符不均勻。</li>
             </ul>
           </div>
         </div>
       </section>
 
+      <!-- 練習二 -->
+      <section class="exercise-box" id="ex2">
+        <div class="exercise-header">
+          <h3 class="exercise-title">練習二｜漸強漸弱動態長音</h3>
+          <div class="exercise-meta">
+            <span class="tag">1 = C　4/4</span>
+            <span class="tag">♩ = 64</span>
+            <span class="tag">8 小節</span>
+            <span class="tag">mp → f → mp</span>
+          </div>
+        </div>
+        
+        <p>在 G4、C5、E5、G5 上練習 <b>mp → mf → f → mf → mp</b> 標記，練習音高穩定不隨音量飆高或掉低。</p>
+        
+        <div class="staff-container" id="ex2-staff"></div>
+        
+        <div class="player-dock" id="ex2-controls">
+          <div class="dock-row-1">
+            <div class="valve-display-compact" id="ex2-valves">
+              <div class="valve-compact" data-valve="1">1</div>
+              <div class="valve-compact" data-valve="2">2</div>
+              <div class="valve-compact" data-valve="3">3</div>
+            </div>
+            <div class="info-bar-compact" id="ex2-info" aria-live="polite">準備播放</div>
+          </div>
+          <div class="dock-row-2">
+            <div class="dock-buttons">
+              <button class="dock-btn play-btn"><span class="btn-icon">▶</span><span class="btn-text"> 播放</span></button>
+              <button class="dock-btn secondary stop-btn"><span class="btn-icon">⏹</span><span class="btn-text"> 停止</span></button>
+              <button class="dock-btn secondary preview-btn"><span class="btn-icon">🔊</span><span class="btn-text"> 試聽</span></button>
+            </div>
+            <div class="dock-sliders">
+              <div class="slider-group">
+                <span>速度</span>
+                <input type="range" class="bpm-slider" min="40" max="120" value="64">
+                <span class="slider-value bpm-value">64</span>
+              </div>
+              <div class="slider-group">
+                <span>音量</span>
+                <input type="range" class="volume-slider" min="0" max="100" value="80">
+                <span class="slider-value volume-value">80%</span>
+              </div>
+              <label class="sound-toggle-compact">
+                <input type="checkbox" class="sound-toggle" checked>
+                <span class="toggle-track-sm"></span>
+                <span>聲音</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <div class="notes-grid">
+          <div class="note-box focus">
+            <span class="note-box-title">✔ 練習重點</span>
+            <ul>
+              <li>音量變化時音準要穩定。</li>
+              <li>漸強時不要壓嘴唇。</li>
+              <li>漸弱時保持氣流支撐。</li>
+              <li>G5 要放鬆地唱出。</li>
+            </ul>
+          </div>
+          <div class="note-box pitfall">
+            <span class="note-box-title">✘ 常見地雷</span>
+            <ul>
+              <li>強奏時音準偏高。</li>
+              <li>弱奏時聲音虛掉。</li>
+              <li>動態變化太突然。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 練習三 -->
+      <section class="exercise-box" id="ex3">
+        <div class="exercise-header">
+          <h3 class="exercise-title">練習三｜流行應用曲〈霓虹節拍〉</h3>
+          <div class="exercise-meta">
+            <span class="tag">1 = C　4/4</span>
+            <span class="tag">♩ = 84　律動地</span>
+            <span class="tag">16 小節</span>
+            <span class="tag">C–Am–F–G</span>
+          </div>
+        </div>
+        
+        <p>充滿律動感的現代流行副歌切分與動態對比，高潮點亮 <b>G5</b>。</p>
+        
+        <div class="section-toggle" id="ex3-sections"></div>
+        
+        <div class="staff-container" id="ex3-staff"></div>
+        
+        <div class="player-dock" id="ex3-controls">
+          <div class="dock-row-1">
+            <div class="valve-display-compact" id="ex3-valves">
+              <div class="valve-compact" data-valve="1">1</div>
+              <div class="valve-compact" data-valve="2">2</div>
+              <div class="valve-compact" data-valve="3">3</div>
+            </div>
+            <div class="info-bar-compact" id="ex3-info" aria-live="polite">準備播放</div>
+          </div>
+          <div class="dock-row-2">
+            <div class="dock-buttons">
+              <button class="dock-btn play-btn"><span class="btn-icon">▶</span><span class="btn-text"> 播放</span></button>
+              <button class="dock-btn secondary stop-btn"><span class="btn-icon">⏹</span><span class="btn-text"> 停止</span></button>
+              <button class="dock-btn secondary restart-btn"><span class="btn-icon">↻</span><span class="btn-text"> 重來</span></button>
+              <button class="dock-btn secondary preview-btn"><span class="btn-icon">🔊</span><span class="btn-text"> 試聽</span></button>
+            </div>
+            <div class="dock-sliders">
+              <div class="slider-group">
+                <span>速度</span>
+                <input type="range" class="bpm-slider" min="40" max="120" value="84">
+                <span class="slider-value bpm-value">84</span>
+              </div>
+              <div class="slider-group">
+                <span>音量</span>
+                <input type="range" class="volume-slider" min="0" max="100" value="80">
+                <span class="slider-value volume-value">80%</span>
+              </div>
+              <label class="sound-toggle-compact">
+                <input type="checkbox" class="sound-toggle" checked>
+                <span class="toggle-track-sm"></span>
+                <span>聲音</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <div class="notes-grid">
+          <div class="note-box focus">
+            <span class="note-box-title">✔ 練習重點</span>
+            <ul>
+              <li>切分節奏要有律動感。</li>
+              <li>G5 要放鬆地亮出來。</li>
+              <li>動態對比要明顯。</li>
+              <li>保持流行歌曲的感覺。</li>
+            </ul>
+          </div>
+          <div class="note-box pitfall">
+            <span class="note-box-title">✘ 常見地雷</span>
+            <ul>
+              <li>節奏太死板。</li>
+              <li>高音太緊。</li>
+              <li>沒有強弱對比。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="note-box feel" style="margin-top: 1rem;">
+          <span class="note-box-title">◎ 體感提示</span>
+          <p>想像在霓虹燈閃爍的街道上隨著節拍行走，充滿活力。讓身體跟著節奏自然擺動。</p>
+        </div>
+      </section>
+
+      <!-- 低音收操 -->
+      <section class="exercise-box" id="ex4">
+        <div class="exercise-header">
+          <h3 class="exercise-title">低音收操｜放鬆嘴唇</h3>
+          <div class="exercise-meta">
+            <span class="tag">1 = C　4/4</span>
+            <span class="tag">♩ = 60</span>
+            <span class="tag">很輕 p</span>
+          </div>
+        </div>
+        
+        <p>從 G5 緩慢下行到 C4，讓嘴唇從高音練習中完全恢復。</p>
+        
+        <div class="staff-container" id="ex4-staff"></div>
+        
+        <div class="player-dock" id="ex4-controls">
+          <div class="dock-row-1">
+            <div class="valve-display-compact" id="ex4-valves">
+              <div class="valve-compact" data-valve="1">1</div>
+              <div class="valve-compact" data-valve="2">2</div>
+              <div class="valve-compact" data-valve="3">3</div>
+            </div>
+            <div class="info-bar-compact" id="ex4-info" aria-live="polite">準備播放</div>
+          </div>
+          <div class="dock-row-2">
+            <div class="dock-buttons">
+              <button class="dock-btn play-btn"><span class="btn-icon">▶</span><span class="btn-text"> 播放</span></button>
+              <button class="dock-btn secondary stop-btn"><span class="btn-icon">⏹</span><span class="btn-text"> 停止</span></button>
+              <button class="dock-btn secondary preview-btn"><span class="btn-icon">🔊</span><span class="btn-text"> 試聽</span></button>
+            </div>
+            <div class="dock-sliders">
+              <div class="slider-group">
+                <span>速度</span>
+                <input type="range" class="bpm-slider" min="40" max="120" value="60">
+                <span class="slider-value bpm-value">60</span>
+              </div>
+              <div class="slider-group">
+                <span>音量</span>
+                <input type="range" class="volume-slider" min="0" max="100" value="80">
+                <span class="slider-value volume-value">80%</span>
+              </div>
+              <label class="sound-toggle-compact">
+                <input type="checkbox" class="sound-toggle" checked>
+                <span class="toggle-track-sm"></span>
+                <span>聲音</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 過關標準 -->
+      <section class="section-card">
+        <div class="section-with-icon">
+          <div class="section-icon check" aria-hidden="true">✅</div>
+          <div class="section-content">
+            <div class="section-header-row">
+              <div class="section-icon check" aria-hidden="true">✅</div>
+              <h2>本單元過關標準（檢核清單）</h2>
+            </div>
+            <ul class="checklist" id="passing-checklist">
+              <li><input type="checkbox" id="check1"><label for="check1"><b>切分與附點節奏準確</b>：與節拍器對齊。</label></li>
+              <li><input type="checkbox" id="check2"><label for="check2"><b>強弱變化明顯</b>：但音準與音色穩定。</label></li>
+              <li><input type="checkbox" id="check3"><label for="check3"><b>G5 能在旋律中出現且不緊繃</b>：音色溫暖。</label></li>
+              <li><input type="checkbox" id="check4"><label for="check4"><b>〈霓虹節拍〉16 小節完整吹完</b>：律動自然有流行感。</label></li>
+            </ul>
+            <p>四項都達成，即宣布第 5 單元過關，解鎖第 6 單元「第一階段總驗收」。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 錄音錄影驗收區 -->
+      <section class="recorder-section" id="recorder-section">
+        <div class="recorder-header">
+          <div class="recorder-icon">🎙️</div>
+          <div>
+            <h3 class="recorder-title">練習錄音／錄影驗收區</h3>
+            <p style="margin: 0; color: var(--text-secondary); font-size: 0.9375rem;">錄製 30–60 秒練習影片或錄音，送交導師驗收</p>
+          </div>
+        </div>
+        
+        <div class="record-mode-toggle">
+          <label>
+            <input type="radio" name="record-mode" value="audio" checked>
+            <span>🎤 純錄音（麥克風）</span>
+          </label>
+          <label>
+            <input type="radio" name="record-mode" value="video">
+            <span>📹 錄影（建議，可拍嘴型與指法）</span>
+          </label>
+        </div>
+        
+        <div class="record-preview" id="record-preview" style="display: none;">
+          <video autoplay muted playsinline style="transform: scaleX(-1);"></video>
+        </div>
+        
+        <div class="record-controls">
+          <button id="start-record-btn" class="record-btn start">⏺ 開始錄製</button>
+          <button id="stop-record-btn" class="record-btn stop" style="display: none;">⏹ 停止錄製</button>
+          <span class="record-timer" id="record-timer">0:00</span>
+          <span style="color: var(--text-tertiary); font-size: 0.875rem;">建議時長：30–60 秒</span>
+        </div>
+        
+        <div id="recorder-status" class="recorder-status" style="display: none;"></div>
+        <div class="record-playback" id="record-playback" style="display: none;"></div>
+        
+        <div class="record-controls" style="margin-top: 0.5rem;">
+          <button id="reset-record-btn" class="record-btn secondary">↻ 重錄</button>
+          <button id="download-record-btn" class="record-btn download" style="display: none;">⬇ 下載檔案</button>
+        </div>
+        
+        <div class="feel-note-section">
+          <label for="feel-note-input">我的體感備註</label>
+          <textarea id="feel-note-input" placeholder="例如：切分節奏還不太穩、G5 要更放鬆..."></textarea>
+        </div>
+        
+        <div class="record-controls">
+          <button id="submit-btn" class="record-btn submit" style="display: none;">📤 送交導師驗收</button>
+        </div>
+        
+        <div id="submit-status" class="submit-status" style="display: none;"></div>
+        
+        <div class="gas-settings">
+          <button id="gas-settings-toggle" class="gas-settings-toggle">▶ 串接設定（Google Apps Script）</button>
+          <div id="gas-settings" class="gas-settings-content" style="display: none;">
+            <label for="gas-url-input">Google Apps Script Web App URL</label>
+            <input type="text" id="gas-url-input" placeholder="https://script.google.com/macros/s/...">
+            <button id="gas-save-btn" class="record-btn secondary" style="margin-top: 0.5rem;">儲存設定</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 導覽 -->
       <nav class="unit-nav-footer" aria-label="單元導覽">
         <div class="nav-slot">
           <a href="unit4.html" class="nav-btn secondary">← <span class="btn-text-full">上一單元</span><span class="btn-text-short">上一</span></a>
@@ -140,16 +552,27 @@
     </div>
   </footer>
 
-  <script src="js/music-data.js?v=20261221-5"></script>
-  <script src="js/audio-engine.js?v=20261221-5"></script>
-  <script src="js/staff-renderer.js?v=20261221-5"></script>
-  <script src="js/player.js?v=20261221-5"></script>
-  <script src="js/recorder.js?v=20261221-5"></script>
-  <script src="js/app.js?v=20261221-5"></script>
+  <script src="js/music-data.js?v=20261221-6"></script>
+  <script src="js/audio-engine.js?v=20261221-6"></script>
+  <script src="js/staff-renderer.js?v=20261221-6"></script>
+  <script src="js/player.js?v=20261221-6"></script>
+  <script src="js/recorder.js?v=20261221-6"></script>
+  <script src="js/app.js?v=20261221-6"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       app.initUnitPage(5);
+      
+      // 練習一：附點與切分節奏
       app.initExercise('unit5-ex1', 'ex1');
+      
+      // 練習二：漸強漸弱
+      app.initExercise('unit5-ex2', 'ex2');
+      
+      // 練習三：霓虹節拍
+      app.initExercise('unit5-ex3', 'ex3');
+      
+      // 低音收操
+      app.initExercise('unit5-cooldown', 'ex4');
     });
   </script>
 </body>
